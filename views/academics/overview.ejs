@@ -1,0 +1,139 @@
+<%- include('../partials/top') %>
+<div class="mb-6">
+  <h1 class="font-display text-2xl font-bold text-zinc-900">Classes, Sections &amp; Subjects</h1>
+  <p class="text-sm text-zinc-500">Organize academic grade levels, sections, homeroom teachers, and subject assignments.</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+  <div class="lg:col-span-7 card-surface p-6">
+    <h2 class="font-display text-base font-bold text-zinc-900 mb-4">Classes &amp; Sections</h2>
+    <div class="space-y-4">
+      <% classrooms.forEach(function(cls) { %>
+      <div class="rounded-xl border border-zinc-200 p-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="font-display font-bold text-zinc-900"><%= cls.name %></p>
+            <p class="text-xs text-zinc-500"><%= cls.student_count %> students · Capacity <%= cls.capacity %></p>
+          </div>
+          <a href="/students/?classroom=<%= cls.id %>" class="text-xs font-semibold text-[#F07820] hover:underline">View Roster</a>
+        </div>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <% if (cls.sections && cls.sections.length > 0) { %>
+            <% cls.sections.forEach(function(sec) { %>
+            <div class="rounded-lg bg-[#F5F5F2] px-3 py-1.5 text-xs">
+              <span class="font-semibold">Section <%= sec.name %></span>
+              <% if (sec.room_number) { %> · Room <%= sec.room_number %><% } %>
+              <% if (sec.class_teacher) { %> · <%= sec.class_teacher.full_name %><% } %>
+            </div>
+            <% }); %>
+          <% } else { %>
+            <span class="text-xs text-zinc-400">No sections yet</span>
+          <% } %>
+        </div>
+      </div>
+      <% }); %>
+    </div>
+  </div>
+
+  <% if (perms.is_school_leadership) { %>
+  <div class="lg:col-span-5 space-y-6">
+    <div class="card-surface p-6">
+      <h2 class="font-display text-base font-bold text-zinc-900 mb-3">Add Class</h2>
+      <form method="post" action="/academics/" class="space-y-3">
+        <input type="hidden" name="action" value="classroom" />
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-2"><input type="text" name="name" required placeholder="e.g. Grade 11" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm" /></div>
+          <div><input type="number" name="numeric_level" placeholder="Level" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm" /></div>
+        </div>
+        <input type="number" name="capacity" value="35" placeholder="Capacity" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm" />
+        <button type="submit" class="rounded-xl bg-[#19191F] px-4 py-2 text-xs font-semibold text-white">Add Class</button>
+      </form>
+    </div>
+
+    <div class="card-surface p-6">
+      <h2 class="font-display text-base font-bold text-zinc-900 mb-3">Add Section</h2>
+      <form method="post" action="/academics/" class="space-y-3">
+        <input type="hidden" name="action" value="section" />
+        <select name="classroom" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm">
+          <% classrooms.forEach(function(c) { %><option value="<%= c.id %>"><%= c.name %></option><% }); %>
+        </select>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="text" name="name" required placeholder="Section (e.g. C)" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm" />
+          <input type="text" name="room_number" placeholder="Room #" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm" />
+        </div>
+        <select name="class_teacher" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm">
+          <option value="">Homeroom Teacher (Optional)</option>
+          <% teachers.forEach(function(t) { %><option value="<%= t.id %>"><%= t.full_name %></option><% }); %>
+        </select>
+        <button type="submit" class="rounded-xl bg-[#F07820] px-4 py-2 text-xs font-semibold text-white">Add Section</button>
+      </form>
+    </div>
+
+    <div class="card-surface p-6">
+      <h2 class="font-display text-base font-bold text-zinc-900 mb-3">Add Subject</h2>
+      <form method="post" action="/academics/" class="space-y-3">
+        <input type="hidden" name="action" value="subject" />
+        <div class="grid grid-cols-2 gap-2">
+          <input type="text" name="name" required placeholder="Subject Name" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm" />
+          <input type="text" name="code" required placeholder="Code (e.g. PHY101)" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm" />
+        </div>
+        <input type="text" name="department" placeholder="Department" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm" />
+        <button type="submit" class="rounded-xl bg-[#19191F] px-4 py-2 text-xs font-semibold text-white">Add Subject</button>
+      </form>
+    </div>
+  </div>
+  <% } %>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="lg:col-span-7 card-surface p-6">
+    <h2 class="font-display text-base font-bold text-zinc-900 mb-4">Teacher-Subject Assignments</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead><tr class="border-b border-zinc-200 text-xs text-zinc-500"><th class="py-2">Teacher</th><th class="py-2">Subject</th><th class="py-2">Class</th></tr></thead>
+        <tbody class="divide-y divide-zinc-100">
+          <% if (assignments.length > 0) { %>
+            <% assignments.forEach(function(a) { %>
+            <tr>
+              <td class="py-2.5 font-medium"><%= a.teacher ? a.teacher.full_name : '' %></td>
+              <td class="py-2.5"><%= a.subject ? a.subject.name : '' %></td>
+              <td class="py-2.5 text-zinc-600"><%= a.classroom ? a.classroom.name : '' %><%= a.section ? ' - ' + a.section.name : '' %></td>
+            </tr>
+            <% }); %>
+          <% } else { %>
+            <tr><td colspan="3" class="py-4 text-zinc-500">No assignments yet.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <% if (perms.is_school_leadership) { %>
+  <div class="lg:col-span-5 card-surface p-6">
+    <h2 class="font-display text-base font-bold text-zinc-900 mb-3">Assign Teacher to Subject</h2>
+    <form method="post" action="/academics/" class="space-y-3">
+      <input type="hidden" name="action" value="assignment" />
+      <select name="teacher" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm">
+        <% teachers.forEach(function(t) { %><option value="<%= t.id %>"><%= t.full_name %></option><% }); %>
+      </select>
+      <select name="subject" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm">
+        <% subjects.forEach(function(s) { %><option value="<%= s.id %>"><%= s.name %></option><% }); %>
+      </select>
+      <div class="grid grid-cols-2 gap-2">
+        <select name="classroom" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm">
+          <% classrooms.forEach(function(c) { %><option value="<%= c.id %>"><%= c.name %></option><% }); %>
+        </select>
+        <select name="section" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm">
+          <option value="">All Sections</option>
+          <% sections.forEach(function(sec) { %><option value="<%= sec.id %>"><%= sec.classroom ? sec.classroom.name : '' %> - <%= sec.name %></option><% }); %>
+        </select>
+      </div>
+      <select name="academic_year" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm">
+        <% academic_years.forEach(function(y) { %><option value="<%= y.id %>" <%= y.is_current ? 'selected' : '' %>><%= y.name %></option><% }); %>
+      </select>
+      <button type="submit" class="rounded-xl bg-[#F07820] px-4 py-2 text-xs font-semibold text-white">Save Assignment</button>
+    </form>
+  </div>
+  <% } %>
+</div>
+<%- include('../partials/bottom') %>

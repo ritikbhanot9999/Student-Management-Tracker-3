@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@source "../../views/**/*.ejs";
+@source "../../src/**/*.ts";
+
+@layer base {
+  body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: #F5F5F2;
+    color: #19191F;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.card-surface {
+  background-color: #FFFFFF;
+  border-radius: 1rem;
+  border: 1px solid rgba(25, 25, 31, 0.07);
+  box-shadow: 0 1px 3px rgba(25, 25, 31, 0.04), 0 6px 18px rgba(25, 25, 31, 0.025);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(25, 25, 31, 0.07);
+}
+
+.welcome-banner {
+  background: linear-gradient(135deg, #F07820 0%, #E06014 55%, #C9480A 100%);
+}
+
+.pastel-green { background-color: #B8D9C9; color: #19191F; }
+.pastel-pink { background-color: #EBC5C5; color: #19191F; }
+.pastel-blue { background-color: #BBD1EA; color: #19191F; }
+.pastel-purple { background-color: #D3C5EA; color: #19191F; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background-color: #FFFFFF !important; }
+  main { padding: 0 !important; margin: 0 !important; }
+}

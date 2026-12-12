@@ -1,0 +1,63 @@
+<%- include('../partials/top') %>
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 class="font-display text-2xl font-bold text-zinc-900">Fees &amp; Student Billing</h1>
+    <p class="text-sm text-zinc-500">Manage student fee invoices, partial payments, scholarships, and receipts.</p>
+  </div>
+  <div class="flex flex-wrap gap-2.5">
+    <a href="/fees/payments/" class="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-semibold text-zinc-800 hover:border-[#F07820]">Payment History</a>
+    <% if (perms.can_manage_accounting) { %>
+    <a href="/fees/setup/" class="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-semibold text-zinc-800 hover:border-[#F07820]">Fee Structures</a>
+    <% } %>
+    <a href="/fees/invoices/create/" class="rounded-xl bg-[#F07820] px-4 py-2 text-xs font-semibold text-white hover:bg-[#d96715]">New Invoice</a>
+  </div>
+</div>
+
+<div class="mb-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+  <div class="rounded-2xl p-4 pastel-blue"><p class="text-xs font-semibold">Total Net Billed</p><p class="mt-2 font-display text-2xl font-bold tabular-nums"><%= currency(total_net) %></p></div>
+  <div class="rounded-2xl p-4 pastel-green"><p class="text-xs font-semibold">Total Collected</p><p class="mt-2 font-display text-2xl font-bold tabular-nums"><%= currency(total_paid) %></p></div>
+  <div class="rounded-2xl p-4 pastel-pink"><p class="text-xs font-semibold">Outstanding Balance</p><p class="mt-2 font-display text-2xl font-bold tabular-nums"><%= currency(total_pending) %></p></div>
+</div>
+
+<div class="card-surface p-5">
+  <form method="get" action="/fees/" class="mb-5 grid grid-cols-1 sm:grid-cols-4 gap-3">
+    <input type="search" name="q" value="<%= q %>" placeholder="Invoice #, student name, admission #..." class="rounded-xl border border-zinc-200 px-3.5 py-2 text-sm" />
+    <select name="status" class="rounded-xl border border-zinc-200 px-3 py-2 text-sm">
+      <option value="">All Statuses</option>
+      <% statuses.forEach(function([code, label]) { %><option value="<%= code %>" <%= status_filter === code ? 'selected' : '' %>><%= label %></option><% }); %>
+    </select>
+    <select name="classroom" class="rounded-xl border border-zinc-200 px-3 py-2 text-sm">
+      <option value="">All Classes</option>
+      <% classrooms.forEach(function(c) { %><option value="<%= c.id %>" <%= class_id === String(c.id) ? 'selected' : '' %>><%= c.name %></option><% }); %>
+    </select>
+    <button type="submit" class="rounded-xl bg-[#19191F] px-4 py-2 text-sm font-semibold text-white">Filter</button>
+  </form>
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead><tr class="border-b border-zinc-200 text-xs font-semibold text-zinc-500"><th class="py-3 pr-4">Invoice #</th><th class="py-3 pr-4">Student</th><th class="py-3 pr-4">Fee Title</th><th class="py-3 pr-4">Due Date</th><th class="py-3 pr-4 text-right">Net Payable</th><th class="py-3 pr-4 text-right">Paid</th><th class="py-3 pr-4 text-right">Balance</th><th class="py-3 text-right">Status</th></tr></thead>
+      <tbody class="divide-y divide-zinc-100">
+        <% if (page_obj.items.length > 0) { %>
+          <% page_obj.items.forEach(function(inv) { %>
+          <tr class="hover:bg-zinc-50/70">
+            <td class="py-3 pr-4 font-mono text-xs font-semibold"><a href="/fees/invoices/<%= inv.id %>/" class="text-[#F07820] hover:underline"><%= inv.invoice_number %></a></td>
+            <td class="py-3 pr-4 font-medium"><a href="/students/<%= inv.student.id %>/" class="hover:underline"><%= inv.student.full_name %></a> <span class="text-xs text-zinc-500">(<%= inv.student.classroom ? inv.student.classroom.name : '' %>)</span></td>
+            <td class="py-3 pr-4 text-zinc-700"><%= inv.title %></td>
+            <td class="py-3 pr-4 tabular-nums text-xs"><%= formatDate(inv.due_date) %></td>
+            <td class="py-3 pr-4 text-right font-mono tabular-nums"><%= currency(inv.net_payable) %></td>
+            <td class="py-3 pr-4 text-right font-mono tabular-nums text-emerald-700"><%= currency(inv.paid_amount) %></td>
+            <td class="py-3 pr-4 text-right font-mono font-semibold tabular-nums"><%= currency(inv.balance_due) %></td>
+            <td class="py-3 text-right text-xs font-semibold <%= inv.status === 'PAID' ? 'text-emerald-700' : inv.status === 'OVERDUE' ? 'text-rose-600' : 'text-amber-700' %>">
+              <a href="/fees/invoices/<%= inv.id %>/"><%= inv.status %></a>
+            </td>
+          </tr>
+          <% }); %>
+        <% } else { %>
+          <tr><td colspan="8" class="py-8 text-center text-zinc-500">No fee invoices found.</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+  <%- include('../partials/pagination') %>
+</div>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,31 @@
+<%- include('../partials/top') %>
+<div class="mb-6 flex items-center justify-between">
+  <h1 class="font-display text-2xl font-bold text-zinc-900">Fee Payment History</h1>
+  <a href="/fees/" class="rounded-xl bg-[#19191F] px-4 py-2 text-xs font-semibold text-white">Back to Invoices</a>
+</div>
+<div class="card-surface p-5">
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead><tr class="border-b border-zinc-200 text-xs font-semibold text-zinc-500"><th class="py-3 pr-4">Receipt #</th><th class="py-3 pr-4">Date</th><th class="py-3 pr-4">Student</th><th class="py-3 pr-4">Invoice</th><th class="py-3 pr-4">Method</th><th class="py-3 pr-4 text-right">Amount</th><th class="py-3 text-right">Action</th></tr></thead>
+      <tbody class="divide-y divide-zinc-100">
+        <% if (page_obj.items.length > 0) { %>
+          <% page_obj.items.forEach(function(p) { %>
+          <tr>
+            <td class="py-2.5 pr-4 font-mono text-xs font-semibold"><%= p.receipt_number %></td>
+            <td class="py-2.5 pr-4 tabular-nums"><%= formatDate(p.payment_date) %></td>
+            <td class="py-2.5 pr-4 font-medium"><%= p.student ? p.student.full_name : '' %></td>
+            <td class="py-2.5 pr-4 font-mono text-xs"><a href="/fees/invoices/<%= p.invoice.id %>/" class="text-[#F07820]"><%= p.invoice.invoice_number %></a></td>
+            <td class="py-2.5 pr-4 text-xs"><%= p.method_label %></td>
+            <td class="py-2.5 pr-4 text-right font-mono font-semibold tabular-nums"><%= currency(p.amount) %></td>
+            <td class="py-2.5 text-right"><a href="/fees/receipts/<%= p.id %>/" class="text-xs font-semibold text-[#F07820] hover:underline">Receipt</a></td>
+          </tr>
+          <% }); %>
+        <% } else { %>
+          <tr><td colspan="7" class="py-8 text-center text-zinc-500">No payments recorded.</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+  <%- include('../partials/pagination') %>
+</div>
+<%- include('../partials/bottom') %>

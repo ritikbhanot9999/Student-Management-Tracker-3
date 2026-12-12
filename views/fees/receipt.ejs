@@ -1,0 +1,49 @@
+<%- include('../partials/top') %>
+<div class="no-print mb-6 flex items-center justify-between">
+  <a href="/fees/invoices/<%= payment.invoice.id %>/" class="text-sm font-medium text-zinc-600">Back to Invoice</a>
+  <button type="button" onclick="window.print()" class="rounded-xl bg-[#F07820] px-5 py-2.5 text-sm font-semibold text-white">Print Receipt</button>
+</div>
+
+<div class="mx-auto max-w-2xl card-surface p-8 bg-white">
+  <div class="flex items-start justify-between border-b border-zinc-200 pb-6">
+    <div>
+      <h1 class="font-display text-xl font-bold text-zinc-900"><%= current_school.name %></h1>
+      <p class="text-xs text-zinc-500"><%= current_school.address %> · <%= current_school.phone %></p>
+    </div>
+    <div class="text-right">
+      <p class="text-xs font-bold uppercase tracking-wider text-[#F07820]">Official Fee Receipt</p>
+      <p class="font-mono text-sm font-bold text-zinc-900 mt-1"><%= payment.receipt_number %></p>
+      <p class="text-xs text-zinc-500 tabular-nums"><%= formatDate(payment.payment_date) %></p>
+    </div>
+  </div>
+
+  <div class="my-6 grid grid-cols-2 gap-4 text-sm">
+    <div>
+      <p class="text-xs text-zinc-500">Received From</p>
+      <p class="font-bold text-zinc-900"><%= payment.student.full_name %></p>
+      <p class="text-xs text-zinc-600"><%= payment.student.admission_number %> · <%= payment.student.classroom ? payment.student.classroom.name : '' %> Sec <%= payment.student.section ? payment.student.section.name : '' %></p>
+    </div>
+    <div class="text-right">
+      <p class="text-xs text-zinc-500">Payment Method</p>
+      <p class="font-semibold text-zinc-900"><%= payment.method_label %></p>
+      <% if (payment.reference_no) { %><p class="text-xs font-mono text-zinc-500">Ref: <%= payment.reference_no %></p><% } %>
+    </div>
+  </div>
+
+  <table class="w-full text-left text-sm border-y border-zinc-200 my-6">
+    <thead><tr class="text-xs text-zinc-500 border-b border-zinc-100"><th class="py-3">Description</th><th class="py-3">Invoice #</th><th class="py-3 text-right">Amount Paid</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="py-4 font-medium"><%= payment.invoice.title %></td>
+        <td class="py-4 font-mono text-xs"><%= payment.invoice.invoice_number %></td>
+        <td class="py-4 text-right font-mono text-base font-bold tabular-nums"><%= currency(payment.amount) %></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="flex items-center justify-between text-xs text-zinc-500 pt-2">
+    <span>Remaining Invoice Balance: <strong class="font-mono text-zinc-900 tabular-nums"><%= currency(payment.invoice.balance_due) %></strong></span>
+    <span>Received by: <%= payment.received_by ? userDisplayName(payment.received_by) : 'Accounts Office' %></span>
+  </div>
+</div>
+<%- include('../partials/bottom') %>

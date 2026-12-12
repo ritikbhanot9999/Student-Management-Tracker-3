@@ -1,0 +1,84 @@
+<%- include('../partials/top') %>
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 class="font-display text-2xl font-bold text-zinc-900">Student Attendance</h1>
+    <p class="text-sm text-zinc-500">Mark daily attendance by class and section. Duplicate entries per date are prevented automatically.</p>
+  </div>
+  <a href="/attendance/students/history/" class="rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-800 hover:border-[#F07820]">Attendance History &amp; Monthly Report</a>
+</div>
+
+<div class="card-surface p-5 mb-6">
+  <form method="get" action="/attendance/students/" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+    <div>
+      <label class="block text-xs font-semibold text-zinc-700 mb-1">Date</label>
+      <input type="date" name="date" value="<%= selected_date %>" class="w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm" />
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-zinc-700 mb-1">Class</label>
+      <select name="classroom" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm" onchange="this.form.submit()">
+        <% classrooms.forEach(function(c) { %>
+          <option value="<%= c.id %>" <%= classroom_id === String(c.id) ? 'selected' : '' %>><%= c.name %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-zinc-700 mb-1">Section</label>
+      <select name="section" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm" onchange="this.form.submit()">
+        <% sections.forEach(function(s) { %>
+          <option value="<%= s.id %>" <%= section_id === String(s.id) ? 'selected' : '' %>>Section <%= s.name %></option>
+        <% }); %>
+      </select>
+    </div>
+    <button type="submit" class="rounded-xl bg-[#19191F] px-4 py-2.5 text-sm font-semibold text-white">Load Roster</button>
+  </form>
+</div>
+
+<div class="card-surface p-6">
+  <% if (already_marked) { %>
+  <div class="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-800">
+    Attendance for this section on <%= formatDate(selected_date) %> has already been recorded. <%= can_edit_existing ? 'Updating will overwrite existing records for this date without creating duplicates.' : 'Only Teachers, Principal, or Super Admin can edit submitted attendance.' %>
+  </div>
+  <% } %>
+
+  <form method="post" action="/attendance/students/">
+    <input type="hidden" name="date" value="<%= selected_date %>" />
+    <input type="hidden" name="classroom" value="<%= classroom_id %>" />
+    <input type="hidden" name="section" value="<%= section_id %>" />
+
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <p class="text-sm font-semibold text-zinc-800 tabular-nums"><%= rows.length %> Active Students</p>
+      <div class="flex gap-2">
+        <button type="button" onclick="document.querySelectorAll('select[data-att-select]').forEach(el => el.value='PRESENT')" class="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50">Mark All Present</button>
+        <button type="submit" class="rounded-xl bg-[#F07820] px-5 py-2 text-xs font-semibold text-white hover:bg-[#d96715]">Save Attendance</button>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead><tr class="border-b border-zinc-200 text-xs font-semibold text-zinc-500"><th class="py-3 pr-4">Roll #</th><th class="py-3 pr-4">Admission #</th><th class="py-3 pr-4">Student</th><th class="py-3 pr-4">Status</th><th class="py-3">Remarks</th></tr></thead>
+        <tbody class="divide-y divide-zinc-100">
+          <% if (rows.length > 0) { %>
+            <% rows.forEach(function(row) { %>
+            <tr>
+              <td class="py-3 pr-4 font-mono text-xs"><%= row.student.roll_number || '—' %></td>
+              <td class="py-3 pr-4 font-mono text-xs text-zinc-500"><%= row.student.admission_number %></td>
+              <td class="py-3 pr-4 font-semibold text-zinc-900"><%= row.student.full_name %></td>
+              <td class="py-3 pr-4">
+                <select name="status_<%= row.student.id %>" data-att-select class="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-semibold">
+                  <% statuses.forEach(function([code, label]) { %>
+                    <option value="<%= code %>" <%= row.status === code ? 'selected' : '' %>><%= label %></option>
+                  <% }); %>
+                </select>
+              </td>
+              <td class="py-3"><input type="text" name="remarks_<%= row.student.id %>" value="<%= row.remarks %>" placeholder="Optional note..." class="w-full rounded-lg border border-zinc-200 px-3 py-1.5 text-xs" /></td>
+            </tr>
+            <% }); %>
+          <% } else { %>
+            <tr><td colspan="5" class="py-8 text-center text-zinc-500">No active students in the selected class/section.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </form>
+</div>
+<%- include('../partials/bottom') %>

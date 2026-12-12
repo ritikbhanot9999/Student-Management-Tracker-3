@@ -1,0 +1,16 @@
+<% if (page_obj.has_other_pages) { %>
+<div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-4 text-sm text-zinc-600">
+  <p class="tabular-nums">
+    Showing <span class="font-semibold text-zinc-900"><%= page_obj.start_index %></span>–<span class="font-semibold text-zinc-900"><%= page_obj.end_index %></span> of <span class="font-semibold text-zinc-900"><%= page_obj.count %></span> records
+  </p>
+  <div class="flex items-center gap-1.5">
+    <% if (page_obj.has_previous) { %>
+      <a href="?page=<%= page_obj.previous_page_number %><%= page_obj.query_string ? '&' + page_obj.query_string : '' %>" class="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">Previous</a>
+    <% } %>
+    <span class="px-2.5 text-xs font-medium text-zinc-500 tabular-nums">Page <%= page_obj.number %> of <%= page_obj.num_pages %></span>
+    <% if (page_obj.has_next) { %>
+      <a href="?page=<%= page_obj.next_page_number %><%= page_obj.query_string ? '&' + page_obj.query_string : '' %>" class="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">Next</a>
+    <% } %>
+  </div>
+</div>
+<% } %>

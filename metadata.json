@@ -1,0 +1,6 @@
+{
+  "name": "EduManage Pro",
+  "description": "Complete School Management System built with Python, Django, Django REST Framework, HTMX, Tailwind CSS, and Chart.js.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

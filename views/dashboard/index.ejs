@@ -1,0 +1,484 @@
+<%- include('../partials/top') %>
+
+<!-- Welcome Banner (Orange Gradient) -->
+<section class="welcome-banner rounded-2xl p-6 sm:p-8 text-white shadow-sm">
+  <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+    <div>
+      <p class="text-xs font-semibold tracking-wider text-white/85">
+        <%= current_school.subscription_plan %> · Academic Year <%= academic_year.name %>
+      </p>
+      <h1 class="mt-1.5 font-display text-2xl sm:text-3xl font-bold tracking-tight">
+        Welcome back, <%= userDisplayName(user) %>
+      </h1>
+      <p class="mt-1.5 text-sm text-white/90 max-w-2xl">
+        Live institutional overview across <%= current_school.name %>. All metrics reflect real-time school records.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
+      <div class="rounded-xl bg-black/20 px-4 py-3 backdrop-blur-sm">
+        <p class="text-[11px] font-medium text-white/80">Student Capacity</p>
+        <p class="mt-1 font-display text-lg font-bold tabular-nums"><%= total_students %> / <%= current_school.student_capacity %></p>
+        <p class="text-[11px] text-white/75 tabular-nums"><%= capacity_pct %>% utilized</p>
+      </div>
+      <div class="rounded-xl bg-black/20 px-4 py-3 backdrop-blur-sm">
+        <p class="text-[11px] font-medium text-white/80">Active Users</p>
+        <p class="mt-1 font-display text-lg font-bold tabular-nums"><%= total_active_users %></p>
+        <p class="text-[11px] text-white/75">Role-verified</p>
+      </div>
+      <div class="rounded-xl bg-black/20 px-4 py-3 backdrop-blur-sm">
+        <p class="text-[11px] font-medium text-white/80">Academic Term</p>
+        <p class="mt-1 font-display text-lg font-bold tabular-nums"><%= academic_year.name %></p>
+        <p class="text-[11px] text-white/75">Active session</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Quick Actions -->
+<section class="mt-6">
+  <div class="flex flex-wrap items-center gap-2.5">
+    <% if (perms.can_manage_admissions) { %>
+    <a href="/admissions/new/" class="inline-flex items-center gap-2 rounded-xl bg-[#19191F] px-4 py-2.5 text-xs font-semibold text-white hover:bg-zinc-800 whitespace-nowrap transition-colors">
+      <i data-lucide="user-plus" class="h-4 w-4 text-[#F07820]"></i>
+      <span>Admit Student</span>
+    </a>
+    <% } %>
+    <% if (perms.can_manage_students) { %>
+    <a href="/students/" class="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-800 hover:border-[#F07820] whitespace-nowrap transition-colors">
+      <i data-lucide="graduation-cap" class="h-4 w-4 text-[#F07820]"></i>
+      <span>Student Information</span>
+    </a>
+    <% } %>
+    <% if (perms.can_manage_attendance) { %>
+    <a href="/attendance/students/" class="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-800 hover:border-[#F07820] whitespace-nowrap transition-colors">
+      <i data-lucide="clipboard-check" class="h-4 w-4 text-[#F07820]"></i>
+      <span>Student Attendance</span>
+    </a>
+    <% } %>
+    <% if (perms.is_school_leadership || perms.is_receptionist) { %>
+    <a href="/attendance/staff/" class="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-800 hover:border-[#F07820] whitespace-nowrap transition-colors">
+      <i data-lucide="user-check" class="h-4 w-4 text-[#F07820]"></i>
+      <span>Staff Attendance</span>
+    </a>
+    <% } %>
+    <% if (perms.can_manage_fees) { %>
+    <a href="/fees/" class="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-800 hover:border-[#F07820] whitespace-nowrap transition-colors">
+      <i data-lucide="credit-card" class="h-4 w-4 text-[#F07820]"></i>
+      <span>Fee Payment</span>
+    </a>
+    <% } %>
+    <% if (perms.is_school_leadership || perms.is_accountant || perms.is_teacher) { %>
+    <a href="/reports/" class="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-800 hover:border-[#F07820] whitespace-nowrap transition-colors">
+      <i data-lucide="file-spreadsheet" class="h-4 w-4 text-[#F07820]"></i>
+      <span>Generate Reports</span>
+    </a>
+    <% } %>
+  </div>
+</section>
+
+<!-- School Statistics (Soft Pastel Cards) -->
+<section class="mt-6">
+  <div class="mb-3 flex items-center justify-between">
+    <h2 class="font-display text-base font-bold text-zinc-900">School Statistics</h2>
+    <span class="text-xs text-zinc-500">Today's campus snapshot</span>
+  </div>
+  <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4">
+    <div class="rounded-2xl p-4 pastel-blue card-hover">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-zinc-800">Total Students</span>
+        <i data-lucide="graduation-cap" class="h-4 w-4 text-zinc-800"></i>
+      </div>
+      <p class="mt-3 font-display text-2xl font-bold tabular-nums"><%= total_students %></p>
+      <p class="mt-1 text-xs text-zinc-700">Active enrollment</p>
+    </div>
+
+    <div class="rounded-2xl p-4 pastel-green card-hover">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-zinc-800">Present Today</span>
+        <i data-lucide="check-circle-2" class="h-4 w-4 text-zinc-800"></i>
+      </div>
+      <p class="mt-3 font-display text-2xl font-bold tabular-nums"><%= students_present_today %></p>
+      <p class="mt-1 text-xs text-zinc-700">Students checked in</p>
+    </div>
+
+    <div class="rounded-2xl p-4 pastel-pink card-hover">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-zinc-800">Absent Today</span>
+        <i data-lucide="user-x" class="h-4 w-4 text-zinc-800"></i>
+      </div>
+      <p class="mt-3 font-display text-2xl font-bold tabular-nums"><%= students_absent_today %></p>
+      <p class="mt-1 text-xs text-zinc-700">Marked absent</p>
+    </div>
+
+    <div class="rounded-2xl p-4 pastel-purple card-hover">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-zinc-800">Total Teachers</span>
+        <i data-lucide="book-open-check" class="h-4 w-4 text-zinc-800"></i>
+      </div>
+      <p class="mt-3 font-display text-2xl font-bold tabular-nums"><%= total_teachers %></p>
+      <p class="mt-1 text-xs text-zinc-700">Active faculty</p>
+    </div>
+
+    <div class="rounded-2xl p-4 pastel-green card-hover">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-zinc-800">Staff Present</span>
+        <i data-lucide="briefcase" class="h-4 w-4 text-zinc-800"></i>
+      </div>
+      <p class="mt-3 font-display text-2xl font-bold tabular-nums"><%= staff_present_today %> / <%= total_staff %></p>
+      <p class="mt-1 text-xs text-zinc-700">On campus today</p>
+    </div>
+
+    <div class="rounded-2xl p-4 pastel-pink card-hover">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-zinc-800">Pending Fees</span>
+        <i data-lucide="receipt" class="h-4 w-4 text-zinc-800"></i>
+      </div>
+      <p class="mt-3 font-display text-xl font-bold tabular-nums"><%= currency(pending_fees) %></p>
+      <p class="mt-1 text-xs text-zinc-700"><%= pending_invoices_count %> open invoices</p>
+    </div>
+  </div>
+</section>
+
+<!-- Financial Overview -->
+<% if (perms.can_manage_accounting || perms.can_manage_fees) { %>
+<section class="mt-6">
+  <div class="mb-3 flex items-center justify-between">
+    <h2 class="font-display text-base font-bold text-zinc-900">Financial Overview</h2>
+    <a href="/accounting/" class="text-xs font-semibold text-[#F07820] hover:underline">Open Ledger</a>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="card-surface p-5 card-hover">
+      <p class="text-xs font-semibold text-zinc-500">Income Today</p>
+      <p class="mt-2 font-display text-2xl font-bold text-emerald-700 tabular-nums"><%= currency(income_today) %></p>
+      <p class="mt-1 text-xs text-zinc-500">Tuition &amp; general receipts</p>
+    </div>
+    <div class="card-surface p-5 card-hover">
+      <p class="text-xs font-semibold text-zinc-500">Expenses Today</p>
+      <p class="mt-2 font-display text-2xl font-bold text-rose-700 tabular-nums"><%= currency(expense_today) %></p>
+      <p class="mt-1 text-xs text-zinc-500">Operational disbursements</p>
+    </div>
+    <div class="card-surface p-5 card-hover">
+      <p class="text-xs font-semibold text-zinc-500">Today's Net Balance</p>
+      <p class="mt-2 font-display text-2xl font-bold text-zinc-900 tabular-nums"><%= currency(today_balance) %></p>
+      <p class="mt-1 text-xs text-zinc-500">Daily cash position</p>
+    </div>
+    <div class="card-surface p-5 card-hover">
+      <p class="text-xs font-semibold text-zinc-500">Monthly Net Balance</p>
+      <p class="mt-2 font-display text-2xl font-bold text-zinc-900 tabular-nums"><%= currency(monthly_balance) %></p>
+      <p class="mt-1 text-xs text-zinc-500 tabular-nums">In <%= currency(income_month) %> · Out <%= currency(expense_month) %></p>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- Charts Row -->
+<section class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="lg:col-span-7 card-surface p-6">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h3 class="font-display text-base font-bold text-zinc-900">Monthly Income vs Expenses</h3>
+        <p class="text-xs text-zinc-500">Last 6 months from accounting ledger</p>
+      </div>
+    </div>
+    <div class="h-64">
+      <canvas id="financeChart"></canvas>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 card-surface p-6">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h3 class="font-display text-base font-bold text-zinc-900">Fee Collection Statistics</h3>
+        <p class="text-xs text-zinc-500">Collected, pending &amp; overdue balances</p>
+      </div>
+    </div>
+    <div class="h-64 flex items-center justify-center">
+      <canvas id="feeChart"></canvas>
+    </div>
+  </div>
+
+  <div class="lg:col-span-6 card-surface p-6">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h3 class="font-display text-base font-bold text-zinc-900">Student Attendance Trends</h3>
+        <p class="text-xs text-zinc-500">Daily present vs absent headcount (7 days)</p>
+      </div>
+    </div>
+    <div class="h-60">
+      <canvas id="attendanceChart"></canvas>
+    </div>
+  </div>
+
+  <div class="lg:col-span-6 card-surface p-6">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h3 class="font-display text-base font-bold text-zinc-900">Student Enrollment by Grade</h3>
+        <p class="text-xs text-zinc-500">Active students across classes</p>
+      </div>
+    </div>
+    <div class="h-60">
+      <canvas id="enrollmentChart"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- Priority Attention & Notices -->
+<section class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="lg:col-span-7 card-surface p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-display text-base font-bold text-zinc-900">Priority Attention</h2>
+      <span class="text-xs text-zinc-500">Actionable campus items</span>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+      <a href="/attendance/students/" class="rounded-xl border border-zinc-200 p-4 hover:border-[#F07820] transition-colors">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-zinc-600">Unmarked Attendance Today</span>
+          <span class="font-mono text-sm font-bold text-[#F07820] tabular-nums"><%= unmarked_sections_count %></span>
+        </div>
+        <p class="mt-1 text-xs text-zinc-500">
+          <% if (unmarked_sections && unmarked_sections.length > 0) { %>
+            Pending: <%= unmarked_sections.map(function(sec) { return sec.classroom.name + '-' + sec.name; }).join(', ') %>
+          <% } else { %>
+            All sections submitted today
+          <% } %>
+        </p>
+      </a>
+
+      <a href="/fees/?status=OVERDUE" class="rounded-xl border border-zinc-200 p-4 hover:border-[#F07820] transition-colors">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-zinc-600">Pending Fee Invoices</span>
+          <span class="font-mono text-sm font-bold text-rose-600 tabular-nums"><%= pending_invoices_count %></span>
+        </div>
+        <p class="mt-1 text-xs text-zinc-500 tabular-nums">Outstanding: <%= currency(pending_fees) %></p>
+      </a>
+
+      <a href="/admissions/?status=PENDING" class="rounded-xl border border-zinc-200 p-4 hover:border-[#F07820] transition-colors">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-zinc-600">New Admission Applications</span>
+          <span class="font-mono text-sm font-bold text-zinc-900 tabular-nums"><%= pending_admissions_count %></span>
+        </div>
+        <p class="mt-1 text-xs text-zinc-500">Awaiting review or enrollment</p>
+      </a>
+
+      <div class="grid grid-cols-2 gap-3">
+        <a href="/communication/leaves/" class="rounded-xl border border-zinc-200 p-4 hover:border-[#F07820] transition-colors">
+          <span class="text-xs font-semibold text-zinc-600 block">Leave Requests</span>
+          <span class="mt-1 font-mono text-lg font-bold text-zinc-900 tabular-nums block"><%= pending_leaves_count %></span>
+        </a>
+        <a href="/communication/complaints/" class="rounded-xl border border-zinc-200 p-4 hover:border-[#F07820] transition-colors">
+          <span class="text-xs font-semibold text-zinc-600 block">Open Complaints</span>
+          <span class="mt-1 font-mono text-lg font-bold text-zinc-900 tabular-nums block"><%= open_complaints_count %></span>
+        </a>
+      </div>
+    </div>
+
+    <div class="border-t border-zinc-100 pt-4">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500">Recent Fee Invoices</h3>
+        <a href="/fees/" class="text-xs font-semibold text-[#F07820] hover:underline">View all</a>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead>
+            <tr class="border-b border-zinc-100 text-zinc-500">
+              <th class="py-2 pr-3">Invoice</th>
+              <th class="py-2 pr-3">Student</th>
+              <th class="py-2 pr-3 text-right">Amount</th>
+              <th class="py-2 text-right">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-100">
+            <% if (recent_invoices && recent_invoices.length > 0) { %>
+              <% recent_invoices.forEach(function(inv) { %>
+              <tr>
+                <td class="py-2 pr-3 font-mono font-medium"><a href="/fees/invoices/<%= inv.id %>/" class="hover:text-[#F07820]"><%= inv.invoice_number %></a></td>
+                <td class="py-2 pr-3 text-zinc-800"><%= inv.student ? inv.student.full_name : '' %></td>
+                <td class="py-2 pr-3 text-right font-mono tabular-nums"><%= currency(inv.net_payable) %></td>
+                <td class="py-2 text-right font-semibold <%= inv.status === 'PAID' ? 'text-emerald-700' : inv.status === 'OVERDUE' ? 'text-rose-600' : 'text-amber-700' %>"><%= inv.status %></td>
+              </tr>
+              <% }); %>
+            <% } else { %>
+              <tr><td colspan="4" class="py-4 text-center text-zinc-400">No invoices yet.</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 space-y-6">
+    <div class="card-surface p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-display text-base font-bold text-zinc-900">Important School Notices</h2>
+        <a href="/communication/announcements/" class="text-xs font-semibold text-[#F07820] hover:underline">All Notices</a>
+      </div>
+      <div class="space-y-3">
+        <% if (notices && notices.length > 0) { %>
+          <% notices.forEach(function(notice) { %>
+          <div class="rounded-xl bg-[#F5F5F2] p-3.5">
+            <div class="flex items-center justify-between gap-2 text-xs text-zinc-500">
+              <span class="font-semibold <%= notice.priority === 'URGENT' ? 'text-rose-600' : notice.priority === 'IMPORTANT' ? 'text-[#F07820]' : 'text-zinc-600' %>"><%= notice.priority %></span>
+              <span class="tabular-nums"><%= formatDate(notice.created_at) %></span>
+            </div>
+            <p class="mt-1 text-sm font-semibold text-zinc-900"><%= notice.title %></p>
+            <p class="mt-1 text-xs text-zinc-600 line-clamp-2"><%= notice.content %></p>
+          </div>
+          <% }); %>
+        <% } else { %>
+          <p class="text-sm text-zinc-500 py-4 text-center">No active announcements.</p>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="card-surface p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-display text-base font-bold text-zinc-900">Upcoming Tasks</h2>
+        <a href="/communication/tasks/" class="text-xs font-semibold text-[#F07820] hover:underline">Manage</a>
+      </div>
+      <ul class="divide-y divide-zinc-100 text-sm">
+        <% if (upcoming_tasks && upcoming_tasks.length > 0) { %>
+          <% upcoming_tasks.forEach(function(t) { %>
+          <li class="py-2.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="font-medium text-zinc-900 truncate"><%= t.title %></p>
+              <p class="text-xs text-zinc-500">
+                <%= t.assigned_to ? userDisplayName(t.assigned_to) : 'Unassigned' %>
+                <% if (t.due_date) { %> · Due <%= formatMonthDay(t.due_date) %><% } %>
+              </p>
+            </div>
+            <span class="text-xs font-semibold text-zinc-600 shrink-0"><%= t.status %></span>
+          </li>
+          <% }); %>
+        <% } else { %>
+          <li class="py-4 text-center text-xs text-zinc-500">All tasks completed.</li>
+        <% } %>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script id="charts-payload" type="application/json"><%- JSON.stringify(charts_data) %></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const payloadEl = document.getElementById("charts-payload");
+    if (!payloadEl || !window.Chart) return;
+    const data = JSON.parse(payloadEl.textContent);
+
+    Chart.defaults.font.family = "'DM Sans', sans-serif";
+    Chart.defaults.color = "#52525B";
+
+    const finCtx = document.getElementById("financeChart");
+    if (finCtx) {
+      new Chart(finCtx, {
+        type: "bar",
+        data: {
+          labels: data.finance.labels,
+          datasets: [
+            {
+              label: "Income",
+              data: data.finance.income,
+              backgroundColor: "#F07820",
+              borderRadius: 8,
+            },
+            {
+              label: "Expenses",
+              data: data.finance.expense,
+              backgroundColor: "#19191F",
+              borderRadius: 8,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom" } },
+          scales: { y: { beginAtZero: true, grid: { color: "rgba(0,0,0,0.05)" } }, x: { grid: { display: false } } },
+        },
+      });
+    }
+
+    const feeCtx = document.getElementById("feeChart");
+    if (feeCtx) {
+      new Chart(feeCtx, {
+        type: "doughnut",
+        data: {
+          labels: data.fees.labels,
+          datasets: [{
+            data: data.fees.values,
+            backgroundColor: ["#B8D9C9", "#BBD1EA", "#EBC5C5"],
+            borderColor: "#FFFFFF",
+            borderWidth: 3,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "65%",
+          plugins: { legend: { position: "bottom" } },
+        },
+      });
+    }
+
+    const attCtx = document.getElementById("attendanceChart");
+    if (attCtx) {
+      new Chart(attCtx, {
+        type: "line",
+        data: {
+          labels: data.attendance.labels,
+          datasets: [
+            {
+              label: "Present",
+              data: data.attendance.present,
+              borderColor: "#16A34A",
+              backgroundColor: "rgba(184, 217, 201, 0.35)",
+              fill: true,
+              tension: 0.35,
+            },
+            {
+              label: "Absent",
+              data: data.attendance.absent,
+              borderColor: "#DC2626",
+              backgroundColor: "rgba(235, 197, 197, 0.3)",
+              fill: true,
+              tension: 0.35,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom" } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } },
+        },
+      });
+    }
+
+    const enrCtx = document.getElementById("enrollmentChart");
+    if (enrCtx) {
+      new Chart(enrCtx, {
+        type: "bar",
+        data: {
+          labels: data.enrollment.labels,
+          datasets: [{
+            label: "Active Students",
+            data: data.enrollment.values,
+            backgroundColor: "#D3C5EA",
+            borderColor: "#19191F",
+            borderWidth: 1,
+            borderRadius: 8,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } },
+        },
+      });
+    }
+  });
+</script>
+
+<%- include('../partials/bottom') %>

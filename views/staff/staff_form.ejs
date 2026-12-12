@@ -1,0 +1,52 @@
+<%- include('../partials/top') %>
+<div class="mx-auto max-w-3xl">
+  <div class="mb-6 flex items-center justify-between">
+    <h1 class="font-display text-2xl font-bold text-zinc-900"><%= page_title %></h1>
+    <a href="/staff/" class="text-sm font-medium text-zinc-600">Back to Staff</a>
+  </div>
+  <div class="card-surface p-6 sm:p-8">
+    <form method="post" class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div><label class="block text-xs font-semibold text-zinc-700 mb-1">Employee ID</label><input type="text" name="employee_id" value="<%= member ? member.employee_id : '' %>" <%= is_edit ? 'readonly' : '' %> placeholder="Auto if blank" class="w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm" /></div>
+        <div class="sm:col-span-2"><label class="block text-xs font-semibold text-zinc-700 mb-1">Full Name *</label><input type="text" name="full_name" required value="<%= member ? member.full_name : '' %>" class="w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm" /></div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div><label class="block text-xs font-semibold text-zinc-700 mb-1">Email *</label><input type="email" name="email" required value="<%= member ? member.email : '' %>" class="w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm" /></div>
+        <div><label class="block text-xs font-semibold text-zinc-700 mb-1">Phone *</label><input type="text" name="phone" required value="<%= member ? member.phone : '' %>" class="w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm" /></div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">Department</label>
+          <select name="department" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm">
+            <% departments.forEach(function([code, label]) { %><option value="<%= code %>" <%= member && member.department === code ? 'selected' : '' %>><%= label %></option><% }); %>
+          </select>
+        </div>
+        <div><label class="block text-xs font-semibold text-zinc-700 mb-1">Designation</label><input type="text" name="designation" value="<%= member ? member.designation : '' %>" class="w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm" /></div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">Status</label>
+          <select name="employment_status" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm">
+            <% statuses.forEach(function([code, label]) { %><option value="<%= code %>" <%= member && member.employment_status === code ? 'selected' : '' %>><%= label %></option><% }); %>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div><label class="block text-xs font-semibold text-zinc-700 mb-1">Joining Date</label><input type="date" name="joining_date" value="<%= member ? member.joining_date : todayIso %>" class="w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm" /></div>
+        <div><label class="block text-xs font-semibold text-zinc-700 mb-1">Monthly Salary</label><input type="number" step="0.01" name="monthly_salary" value="<%= member ? member.monthly_salary : 4000 %>" class="w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm" /></div>
+        <div class="flex items-center gap-2 pt-6"><input type="checkbox" name="is_teacher" <%= !member || member.is_teacher ? 'checked' : '' %> /> <label class="text-xs font-semibold text-zinc-700">Teaching Faculty</label></div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div><label class="block text-xs font-semibold text-zinc-700 mb-1">Qualifications</label><input type="text" name="qualifications" value="<%= member ? member.qualifications : '' %>" class="w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm" /></div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">Linked User Account</label>
+          <select name="user" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm">
+            <option value="">None</option>
+            <% users.forEach(function(u) { %><option value="<%= u.id %>" <%= member && member.user_id === u.id ? 'selected' : '' %>><%= u.username %> (<%= userDisplayName(u) %>)</option><% }); %>
+          </select>
+        </div>
+      </div>
+      <div><label class="block text-xs font-semibold text-zinc-700 mb-1">Address</label><input type="text" name="address" value="<%= member ? member.address : '' %>" class="w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm" /></div>
+      <button type="submit" class="rounded-xl bg-[#F07820] px-6 py-2.5 text-sm font-semibold text-white">Save Staff Record</button>
+    </form>
+  </div>
+</div>
+<%- include('../partials/bottom') %>

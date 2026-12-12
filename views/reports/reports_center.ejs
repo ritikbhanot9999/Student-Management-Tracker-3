@@ -1,0 +1,82 @@
+<%- include('../partials/top') %>
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 class="font-display text-2xl font-bold text-zinc-900">Reports &amp; Analytics Center</h1>
+    <p class="text-sm text-zinc-500">Monthly and yearly summaries across finance, attendance, fees, and admissions.</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <a href="/reports/export/students/" class="rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 hover:border-[#F07820]">Export Students CSV</a>
+    <a href="/reports/export/outstanding_fees/" class="rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 hover:border-[#F07820]">Export Outstanding Fees CSV</a>
+    <a href="/reports/export/payments/" class="rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 hover:border-[#F07820]">Export Payments CSV</a>
+    <a href="/reports/export/ledger/" class="rounded-xl bg-[#19191F] px-3.5 py-2 text-xs font-semibold text-white">Export Financial Ledger CSV</a>
+  </div>
+</div>
+
+<div class="card-surface p-5 mb-6">
+  <form method="get" action="/reports/" class="flex flex-wrap items-end gap-3">
+    <div><label class="block text-xs font-semibold mb-1">Year</label><input type="number" name="year" value="<%= year %>" class="w-28 rounded-xl border border-zinc-200 px-3 py-2 text-sm tabular-nums" /></div>
+    <div><label class="block text-xs font-semibold mb-1">Month (1–12)</label><input type="number" min="1" max="12" name="month" value="<%= month %>" class="w-24 rounded-xl border border-zinc-200 px-3 py-2 text-sm tabular-nums" /></div>
+    <button type="submit" class="rounded-xl bg-[#F07820] px-4 py-2 text-sm font-semibold text-white">Run Report</button>
+  </form>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+  <div class="card-surface p-6">
+    <h2 class="font-display text-base font-bold text-zinc-900 mb-4">Monthly Financial Summary (<%= year %>-<%= String(month).padStart(2, '0') %>)</h2>
+    <dl class="space-y-3 text-sm">
+      <div class="flex justify-between border-b border-zinc-100 pb-2"><dt class="text-zinc-500">Total Income</dt><dd class="font-mono font-bold text-emerald-700 tabular-nums"><%= currency(monthly_income) %></dd></div>
+      <div class="flex justify-between border-b border-zinc-100 pb-2"><dt class="text-zinc-500">Total Expenses</dt><dd class="font-mono font-bold text-rose-700 tabular-nums"><%= currency(monthly_expense) %></dd></div>
+      <div class="flex justify-between text-base font-bold"><dt>Monthly Net Balance</dt><dd class="font-mono tabular-nums"><%= currency(monthly_net) %></dd></div>
+    </dl>
+  </div>
+
+  <div class="card-surface p-6">
+    <h2 class="font-display text-base font-bold text-zinc-900 mb-4">Annual Financial Summary (<%= year %>)</h2>
+    <dl class="space-y-3 text-sm">
+      <div class="flex justify-between border-b border-zinc-100 pb-2"><dt class="text-zinc-500">Annual Income</dt><dd class="font-mono font-bold text-emerald-700 tabular-nums"><%= currency(yearly_income) %></dd></div>
+      <div class="flex justify-between border-b border-zinc-100 pb-2"><dt class="text-zinc-500">Annual Expenses</dt><dd class="font-mono font-bold text-rose-700 tabular-nums"><%= currency(yearly_expense) %></dd></div>
+      <div class="flex justify-between text-base font-bold"><dt>Annual Net Balance</dt><dd class="font-mono tabular-nums"><%= currency(yearly_net) %></dd></div>
+    </dl>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="card-surface p-6">
+    <h2 class="font-display text-base font-bold text-zinc-900 mb-4">Monthly Attendance Rate by Class</h2>
+    <table class="w-full text-left text-sm">
+      <thead><tr class="border-b border-zinc-200 text-xs text-zinc-500"><th class="py-2">Class</th><th class="py-2 text-right">Students</th><th class="py-2 text-right">Marked Logs</th><th class="py-2 text-right">Rate</th></tr></thead>
+      <tbody class="divide-y divide-zinc-100">
+        <% class_attendance.forEach(function(row) { %>
+        <tr>
+          <td class="py-2.5 font-semibold"><%= row.classroom.name %></td>
+          <td class="py-2.5 text-right tabular-nums"><%= row.students %></td>
+          <td class="py-2.5 text-right tabular-nums"><%= row.marked_entries %></td>
+          <td class="py-2.5 text-right font-mono font-bold text-[#F07820] tabular-nums"><%= row.rate %>%</td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card-surface p-6">
+    <h2 class="font-display text-base font-bold text-zinc-900 mb-4">Outstanding Fee Balances</h2>
+    <table class="w-full text-left text-xs">
+      <thead><tr class="border-b border-zinc-200 text-zinc-500"><th class="py-2">Invoice #</th><th class="py-2">Student</th><th class="py-2">Due</th><th class="py-2 text-right">Balance</th></tr></thead>
+      <tbody class="divide-y divide-zinc-100">
+        <% if (outstanding_invoices.length > 0) { %>
+          <% outstanding_invoices.forEach(function(inv) { %>
+          <tr>
+            <td class="py-2 font-mono"><a href="/fees/invoices/<%= inv.id %>/" class="text-[#F07820] font-semibold"><%= inv.invoice_number %></a></td>
+            <td class="py-2"><%= inv.student ? inv.student.full_name : '' %></td>
+            <td class="py-2 tabular-nums"><%= formatMonthDay(inv.due_date) %></td>
+            <td class="py-2 text-right font-mono font-bold tabular-nums"><%= currency(inv.balance_due) %></td>
+          </tr>
+          <% }); %>
+        <% } else { %>
+          <tr><td colspan="4" class="py-6 text-center text-zinc-500">All invoices paid.</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/bottom') %>

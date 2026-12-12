@@ -1,0 +1,50 @@
+<%- include('../partials/top') %>
+<div class="mb-6 flex items-center justify-between">
+  <div>
+    <h1 class="font-display text-2xl font-bold text-zinc-900">Marks Entry &amp; Grade Calculation</h1>
+    <p class="text-sm text-zinc-500">Select examination, class, and subject. Letter grades are computed automatically.</p>
+  </div>
+  <a href="/academics/exams/" class="text-sm font-medium text-zinc-600">Back to Exams</a>
+</div>
+
+<div class="card-surface p-5 mb-6">
+  <form method="get" action="/academics/marks/" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+    <div><label class="block text-xs font-semibold mb-1">Examination</label><select name="exam" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"><% exams.forEach(function(e) { %><option value="<%= e.id %>" <%= exam_id === String(e.id) ? 'selected' : '' %>><%= e.name %></option><% }); %></select></div>
+    <div><label class="block text-xs font-semibold mb-1">Class</label><select name="classroom" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"><% classrooms.forEach(function(c) { %><option value="<%= c.id %>" <%= classroom_id === String(c.id) ? 'selected' : '' %>><%= c.name %></option><% }); %></select></div>
+    <div><label class="block text-xs font-semibold mb-1">Subject</label><select name="subject" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"><% subjects.forEach(function(s) { %><option value="<%= s.id %>" <%= subject_id === String(s.id) ? 'selected' : '' %>><%= s.name %></option><% }); %></select></div>
+    <button type="submit" class="rounded-xl bg-[#19191F] px-4 py-2 text-sm font-semibold text-white">Load Roster</button>
+  </form>
+</div>
+
+<div class="card-surface p-6">
+  <form method="post" action="/academics/marks/">
+    <input type="hidden" name="exam" value="<%= exam_id %>" />
+    <input type="hidden" name="classroom" value="<%= classroom_id %>" />
+    <input type="hidden" name="subject" value="<%= subject_id %>" />
+    <div class="mb-4 flex justify-end">
+      <button type="submit" class="rounded-xl bg-[#F07820] px-5 py-2 text-xs font-semibold text-white hover:bg-[#d96715]">Save Marks</button>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead><tr class="border-b border-zinc-200 text-xs text-zinc-500"><th class="py-2">Student</th><th class="py-2">Roll #</th><th class="py-2">Marks Obtained</th><th class="py-2">Max Marks</th><th class="py-2">Grade</th><th class="py-2">Remarks</th></tr></thead>
+        <tbody class="divide-y divide-zinc-100">
+          <% if (rows.length > 0) { %>
+            <% rows.forEach(function(row) { %>
+            <tr>
+              <td class="py-2.5 font-semibold"><a href="/academics/report-card/<%= row.student.id %>/" class="hover:text-[#F07820]"><%= row.student.full_name %></a></td>
+              <td class="py-2.5 font-mono text-xs"><%= row.student.roll_number || '—' %></td>
+              <td class="py-2.5"><input type="number" step="0.01" min="0" name="marks_<%= row.student.id %>" value="<%= row.mark ? row.mark.marks_obtained : '' %>" class="w-28 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-sm font-mono" /></td>
+              <td class="py-2.5"><input type="number" step="0.01" min="1" name="max_<%= row.student.id %>" value="<%= row.mark ? row.mark.max_marks : '100' %>" class="w-24 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-sm font-mono" /></td>
+              <td class="py-2.5 font-bold text-[#F07820]"><%= row.mark ? row.mark.grade : '—' %></td>
+              <td class="py-2.5"><input type="text" name="remarks_<%= row.student.id %>" value="<%= row.mark ? row.mark.remarks : '' %>" class="w-full rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs" /></td>
+            </tr>
+            <% }); %>
+          <% } else { %>
+            <tr><td colspan="6" class="py-8 text-center text-zinc-500">No students in selected class.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </form>
+</div>
+<%- include('../partials/bottom') %>

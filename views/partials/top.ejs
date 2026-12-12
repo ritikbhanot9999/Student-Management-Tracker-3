@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= typeof page_title !== 'undefined' && page_title ? page_title : 'Dashboard' %> · <%= current_school.name %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/output.css" />
+  <script src="/static/vendor/htmx.min.js" defer></script>
+  <script src="/static/vendor/lucide.min.js" defer></script>
+  <script src="/static/vendor/chart.umd.min.js"></script>
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body class="min-h-screen bg-[#F5F5F2] text-[#19191F]">
+  <div class="flex min-h-screen">
+    <!-- Mobile backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 z-40 hidden bg-black/50 lg:hidden no-print"></div>
+
+    <!-- Sidebar (#19191F) -->
+    <aside id="app-sidebar" class="no-print fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col bg-[#19191F] text-zinc-200 transition-transform duration-200 lg:static lg:translate-x-0 shrink-0">
+      <div class="flex h-16 items-center justify-between border-b border-white/10 px-5">
+        <a href="/" class="flex items-center gap-3 min-w-0">
+          <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+            <rect width="36" height="36" rx="10" fill="#F07820"/>
+            <path d="M18 7L28 12V20C28 25.5 23.6 29.8 18 31C12.4 29.8 8 25.5 8 20V12L18 7Z" fill="#19191F"/>
+            <path d="M12.5 15.5L18 13L23.5 15.5V22.5L18 25L12.5 22.5V15.5Z" fill="#F07820"/>
+          </svg>
+          <div class="min-w-0">
+            <p class="font-display text-sm font-bold tracking-tight text-white truncate">EduManage Pro</p>
+            <p class="text-[11px] text-zinc-400 truncate"><%= current_school.code %></p>
+          </div>
+        </a>
+        <button id="mobile-menu-close" type="button" class="rounded-lg p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white lg:hidden" aria-label="Close navigation">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-6 text-sm">
+        <% if (perms.is_parent) { %>
+          <div>
+            <p class="px-3 pb-2 text-[11px] font-semibold tracking-wider text-zinc-400">Family Portal</p>
+            <ul class="space-y-1">
+              <li>
+                <a href="/parents/portal/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath === '/parents/portal/' ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="layout-dashboard" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">Parent Dashboard</span>
+                </a>
+              </li>
+              <li>
+                <a href="/students/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath.startsWith('/students') ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="graduation-cap" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">My Children</span>
+                </a>
+              </li>
+              <li>
+                <a href="/academics/resources/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath.startsWith('/academics') ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="book-open" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">Homework &amp; Calendar</span>
+                </a>
+              </li>
+              <li>
+                <a href="/communication/leaves/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath.startsWith('/communication/leaves') ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="calendar-off" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">Leave Requests</span>
+                </a>
+              </li>
+              <li>
+                <a href="/communication/complaints/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath.startsWith('/communication/complaints') ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="message-square-warning" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">Support &amp; Complaints</span>
+                </a>
+              </li>
+              <li>
+                <a href="/communication/announcements/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath.startsWith('/communication/announcements') ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="megaphone" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">Announcements</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        <% } else { %>
+          <div>
+            <p class="px-3 pb-2 text-[11px] font-semibold tracking-wider text-zinc-400">Overview</p>
+            <ul class="space-y-1">
+              <li>
+                <a href="/dashboard/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath === '/dashboard/' ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="layout-dashboard" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">Dashboard</span>
+                </a>
+              </li>
+              <li>
+                <a href="/search/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath.startsWith('/search') ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="search" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">Global Search</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <% if (perms.can_manage_students || perms.can_manage_admissions) { %>
+          <div>
+            <p class="px-3 pb-2 text-[11px] font-semibold tracking-wider text-zinc-400">Students &amp; Enrollment</p>
+            <ul class="space-y-1">
+              <% if (perms.can_manage_students) { %>
+              <li>
+                <a href="/students/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath.startsWith('/students') ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="graduation-cap" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">Students</span>
+                </a>
+              </li>
+              <li>
+                <a href="/parents/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath.startsWith('/parents') ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="users" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">Parents</span>
+                </a>
+              </li>
+              <% } %>
+              <% if (perms.can_manage_admissions) { %>
+              <li>
+                <a href="/admissions/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath.startsWith('/admissions') ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="file-plus-2" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">Admissions</span>
+                </a>
+              </li>
+              <% } %>
+            </ul>
+          </div>
+          <% } %>
+
+          <div>
+            <p class="px-3 pb-2 text-[11px] font-semibold tracking-wider text-zinc-400">Academics &amp; Attendance</p>
+            <ul class="space-y-1">
+              <% if (perms.can_manage_attendance) { %>
+              <li>
+                <a href="/attendance/students/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath.startsWith('/attendance/students') ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="clipboard-check" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">Student Attendance</span>
+                </a>
+              </li>
+              <% } %>
+              <% if (perms.is_school_leadership || perms.is_receptionist) { %>
+              <li>
+                <a href="/attendance/staff/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath.startsWith('/attendance/staff') ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="user-check" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">Staff Attendance</span>
+                </a>
+              </li>
+              <% } %>
+              <% if (perms.can_manage_academics) { %>
+              <li>
+                <a href="/academics/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath === '/academics/' ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="layers" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">Classes &amp; Subjects</span>
+                </a>
+              </li>
+              <li>
+                <a href="/academics/timetable/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath.startsWith('/academics/timetable') ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="calendar-clock" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">Timetable</span>
+                </a>
+              </li>
+              <li>
+                <a href="/academics/exams/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath.startsWith('/academics/exams') || currentPath.startsWith('/academics/marks') || currentPath.startsWith('/academics/report-card') ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="award" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">Exams &amp; Gradebook</span>
+                </a>
+              </li>
+              <li>
+                <a href="/academics/resources/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath.startsWith('/academics/resources') ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="book-open" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">Homework &amp; Calendar</span>
+                </a>
+              </li>
+              <% } %>
+            </ul>
+          </div>
+
+          <% if (perms.can_manage_fees || perms.can_manage_accounting) { %>
+          <div>
+            <p class="px-3 pb-2 text-[11px] font-semibold tracking-wider text-zinc-400">Finance &amp; Billing</p>
+            <ul class="space-y-1">
+              <% if (perms.can_manage_fees) { %>
+              <li>
+                <a href="/fees/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath.startsWith('/fees') ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="receipt" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">Fees &amp; Invoices</span>
+                </a>
+              </li>
+              <% } %>
+              <% if (perms.can_manage_accounting) { %>
+              <li>
+                <a href="/accounting/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath.startsWith('/accounting') ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="wallet" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">Accounting &amp; Ledger</span>
+                </a>
+              </li>
+              <% } %>
+            </ul>
+          </div>
+          <% } %>
+
+          <div>
+            <p class="px-3 pb-2 text-[11px] font-semibold tracking-wider text-zinc-400">Operations &amp; Reports</p>
+            <ul class="space-y-1">
+              <li>
+                <a href="/staff/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath.startsWith('/staff') ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="briefcase" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">Staff &amp; Faculty</span>
+                </a>
+              </li>
+              <% if (perms.is_school_leadership || perms.is_receptionist) { %>
+              <li>
+                <a href="/communication/visitors/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath.startsWith('/communication/visitors') ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="shield-check" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">Gate &amp; Visitors</span>
+                </a>
+              </li>
+              <% } %>
+              <li>
+                <a href="/communication/leaves/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath.startsWith('/communication/leaves') ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="calendar-off" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">Leave Requests</span>
+                </a>
+              </li>
+              <li>
+                <a href="/communication/complaints/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath.startsWith('/communication/complaints') ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="message-square-warning" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">Complaints</span>
+                </a>
+              </li>
+              <li>
+                <a href="/communication/tasks/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath.startsWith('/communication/tasks') ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="check-square" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">Tasks</span>
+                </a>
+              </li>
+              <li>
+                <a href="/communication/announcements/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath.startsWith('/communication/announcements') ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="megaphone" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">Announcements</span>
+                </a>
+              </li>
+              <% if (perms.is_school_leadership || perms.is_accountant || perms.is_teacher) { %>
+              <li>
+                <a href="/reports/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath.startsWith('/reports') ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="bar-chart-3" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">Reports</span>
+                </a>
+              </li>
+              <% } %>
+              <% if (perms.is_school_leadership) { %>
+              <li>
+                <a href="/accounts/users/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors <%= currentPath.startsWith('/accounts/users') ? 'bg-[#F07820] text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white' %>">
+                  <i data-lucide="key-round" class="h-4 w-4 shrink-0"></i>
+                  <span class="whitespace-nowrap">Roles &amp; Users</span>
+                </a>
+              </li>
+              <% } %>
+            </ul>
+          </div>
+        <% } %>
+      </nav>
+
+      <div class="border-t border-white/10 p-3">
+        <a href="/accounts/profile/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/10 hover:text-white transition-colors">
+          <div class="flex h-8 w-8 items-center justify-center rounded-full bg-[#F07820] text-xs font-bold text-white shrink-0">
+            <%= initials(userDisplayName(user)) %>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="truncate font-medium text-white"><%= userDisplayName(user) %></p>
+            <p class="truncate text-xs text-zinc-400"><%= user ? (ROLE_LABELS[user.role] || user.role) : '' %></p>
+          </div>
+          <i data-lucide="settings" class="h-4 w-4 text-zinc-400 shrink-0"></i>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex min-w-0 flex-1 flex-col">
+      <!-- Top Header -->
+      <header class="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-zinc-200/80 bg-white/95 px-4 backdrop-blur sm:px-6">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="mobile-menu-open" type="button" class="rounded-lg border border-zinc-200 p-2 text-zinc-700 hover:bg-zinc-50 lg:hidden" aria-label="Open navigation">
+            <i data-lucide="menu" class="h-5 w-5"></i>
+          </button>
+          <div class="min-w-0">
+            <p class="font-display text-base font-bold text-[#19191F] truncate"><%= current_school.name %></p>
+            <div class="hidden sm:flex items-center gap-2 text-xs text-zinc-500">
+              <span>Academic Year <%= current_academic_year.name %></span>
+              <span aria-hidden="true">·</span>
+              <span id="header-live-clock" class="tabular-nums"><%= nowLabel %></span>
+            </div>
+          </div>
+        </div>
+
+        <form action="/search/" method="get" class="hidden md:flex flex-1 max-w-md items-center">
+          <div class="relative w-full">
+            <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"></i>
+            <input type="search" name="q" value="<%= query.q || '' %>" placeholder="Search students, admission #, staff, invoices..." class="w-full rounded-xl border border-zinc-200 bg-[#F5F5F2] py-2 pl-10 pr-4 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#F07820] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F07820]/20" />
+          </div>
+        </form>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+          <!-- Notifications -->
+          <div class="relative">
+            <button id="notif-toggle-btn" type="button" class="relative flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 transition-colors" aria-label="Notifications">
+              <i data-lucide="bell" class="h-4 w-4"></i>
+              <% if (unread_notifications_count > 0) { %>
+                <span class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#F07820] px-1 text-[10px] font-bold text-white tabular-nums"><%= unread_notifications_count %></span>
+              <% } %>
+            </button>
+            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 rounded-2xl border border-zinc-200 bg-white p-3 shadow-xl z-50">
+              <div class="flex items-center justify-between border-b border-zinc-100 pb-2 mb-2">
+                <span class="text-sm font-semibold text-zinc-900">Notifications</span>
+                <% if (unread_notifications_count > 0) { %>
+                <form action="/communication/notifications/mark-read/" method="post">
+                  <button type="submit" class="text-xs font-medium text-[#F07820] hover:underline">Mark all read</button>
+                </form>
+                <% } %>
+              </div>
+              <div class="max-h-64 overflow-y-auto divide-y divide-zinc-100">
+                <% if (recent_notifications && recent_notifications.length > 0) { %>
+                  <% recent_notifications.forEach(function(n) { %>
+                    <a href="<%= n.link || '#' %>" class="block py-2.5 px-2 rounded-lg hover:bg-zinc-50 <%= !n.is_read ? 'bg-orange-50/40' : '' %>">
+                      <p class="text-xs font-semibold text-zinc-900"><%= n.title %></p>
+                      <p class="text-xs text-zinc-600 mt-0.5"><%= n.message %></p>
+                    </a>
+                  <% }); %>
+                <% } else { %>
+                  <p class="py-6 text-center text-xs text-zinc-500">No notifications right now.</p>
+                <% } %>
+              </div>
+            </div>
+          </div>
+
+          <a href="/accounts/profile/" class="hidden sm:flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 whitespace-nowrap">
+            <span><%= userDisplayName(user) %></span>
+            <span aria-hidden="true" class="text-zinc-300">|</span>
+            <span class="text-zinc-500"><%= user ? (ROLE_LABELS[user.role] || user.role) : '' %></span>
+          </a>
+
+          <form action="/accounts/logout/" method="post">
+            <button type="submit" class="flex h-10 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 whitespace-nowrap transition-colors">
+              <i data-lucide="log-out" class="h-3.5 w-3.5"></i>
+              <span class="hidden sm:inline">Sign Out</span>
+            </button>
+          </form>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+        <% if (messages && messages.length > 0) { %>
+          <div class="no-print mb-5 space-y-2">
+            <% messages.forEach(function(message) { %>
+              <div class="flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium <%= message.type === 'error' ? 'border-red-200 bg-red-50 text-red-800' : message.type === 'warning' ? 'border-amber-200 bg-amber-50 text-amber-800' : message.type === 'info' ? 'border-sky-200 bg-sky-50 text-sky-800' : 'border-emerald-200 bg-emerald-50 text-emerald-800' %>">
+                <span><%= message.text %></span>
+                <button type="button" onclick="this.parentElement.remove()" class="ml-4 text-current opacity-60 hover:opacity-100">
+                  <i data-lucide="x" class="h-4 w-4"></i>
+                </button>
+              </div>
+            <% }); %>
+          </div>
+        <% } %>

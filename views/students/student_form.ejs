@@ -1,0 +1,127 @@
+<%- include('../partials/top') %>
+<div class="mx-auto max-w-4xl">
+  <div class="mb-6 flex items-center justify-between">
+    <h1 class="font-display text-2xl font-bold text-zinc-900"><%= page_title %></h1>
+    <a href="/students/" class="text-sm font-medium text-zinc-600 hover:text-zinc-900">Back to Students</a>
+  </div>
+  <div class="card-surface p-6 sm:p-8">
+    <form method="post" class="space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">Admission Number</label>
+          <input type="text" name="admission_number" value="<%= student ? student.admission_number : '' %>" placeholder="Auto-generated if empty" <%= is_edit ? 'readonly' : '' %> class="w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">Full Name *</label>
+          <input type="text" name="full_name" required value="<%= student ? student.full_name : '' %>" class="w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">Date of Birth *</label>
+          <input type="date" name="date_of_birth" required value="<%= student ? student.date_of_birth : '2012-01-01' %>" class="w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">Gender *</label>
+          <select name="gender" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm">
+            <option value="F" <%= student && student.gender === 'F' ? 'selected' : '' %>>Female</option>
+            <option value="M" <%= student && student.gender === 'M' ? 'selected' : '' %>>Male</option>
+            <option value="O" <%= student && student.gender === 'O' ? 'selected' : '' %>>Other</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">Admission Date *</label>
+          <input type="date" name="admission_date" required value="<%= student ? student.admission_date : todayIso %>" class="w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">Class *</label>
+          <select name="classroom" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm" hx-get="/students/hx/sections/" hx-target="#id_section" hx-trigger="change">
+            <% classrooms.forEach(function(c) { %>
+              <option value="<%= c.id %>" <%= student && student.classroom_id === c.id ? 'selected' : '' %>><%= c.name %></option>
+            <% }); %>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">Section *</label>
+          <select id="id_section" name="section" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm">
+            <% sections.forEach(function(s) { %>
+              <option value="<%= s.id %>" <%= student && student.section_id === s.id ? 'selected' : '' %>><%= s.classroom ? s.classroom.name : '' %> - Section <%= s.name %></option>
+            <% }); %>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">Roll Number</label>
+          <input type="text" name="roll_number" value="<%= student ? student.roll_number : '' %>" class="w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">Academic Year *</label>
+          <select name="academic_year" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm">
+            <% academic_years.forEach(function(y) { %>
+              <option value="<%= y.id %>" <%= (student && student.academic_year_id === y.id) || (!student && y.is_current) ? 'selected' : '' %>><%= y.name %></option>
+            <% }); %>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">Linked Parent Profile</label>
+          <select name="parent" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm">
+            <option value="">None</option>
+            <% parents.forEach(function(p) { %>
+              <option value="<%= p.id %>" <%= student && student.parent_id === p.id ? 'selected' : '' %>><%= p.full_name %></option>
+            <% }); %>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">Guardian Name</label>
+          <input type="text" name="guardian_name" value="<%= student ? student.guardian_name : '' %>" class="w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">Relationship</label>
+          <input type="text" name="guardian_relation" value="<%= student ? student.guardian_relation : 'Parent' %>" class="w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">Contact Number *</label>
+          <input type="text" name="contact_number" required value="<%= student ? student.contact_number : '' %>" class="w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">Emergency Contact *</label>
+          <input type="text" name="emergency_contact" value="<%= student ? student.emergency_contact : '' %>" class="w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">Email</label>
+          <input type="email" name="email" value="<%= student ? student.email : '' %>" class="w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">Address *</label>
+          <input type="text" name="address" value="<%= student ? student.address : '' %>" class="w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1">Student Status</label>
+          <select name="status" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm">
+            <% statuses.forEach(function([code, label]) { %>
+              <option value="<%= code %>" <%= student && student.status === code ? 'selected' : '' %>><%= label %></option>
+            <% }); %>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 border-t border-zinc-100 pt-5">
+        <a href="/students/" class="rounded-xl border border-zinc-200 px-5 py-2.5 text-sm font-medium text-zinc-700">Cancel</a>
+        <button type="submit" class="rounded-xl bg-[#F07820] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#d96715]">Save Student Record</button>
+      </div>
+    </form>
+  </div>
+</div>
+<%- include('../partials/bottom') %>

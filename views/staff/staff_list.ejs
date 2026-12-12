@@ -1,0 +1,57 @@
+<%- include('../partials/top') %>
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 class="font-display text-2xl font-bold text-zinc-900">Staff &amp; Faculty Directory</h1>
+    <p class="text-sm text-zinc-500">Manage teachers, academic leads, finance officers, and campus staff.</p>
+  </div>
+  <% if (perms.can_manage_staff) { %>
+  <a href="/staff/create/" class="inline-flex items-center gap-2 rounded-xl bg-[#F07820] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#d96715]">
+    <i data-lucide="user-plus" class="h-4 w-4"></i>
+    <span>Add Staff Member</span>
+  </a>
+  <% } %>
+</div>
+
+<div class="card-surface p-5">
+  <form method="get" action="/staff/" class="mb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+    <input type="search" name="q" value="<%= q %>" placeholder="Name, employee ID, designation..." class="lg:col-span-2 rounded-xl border border-zinc-200 px-3.5 py-2 text-sm" />
+    <select name="department" class="rounded-xl border border-zinc-200 px-3 py-2 text-sm">
+      <option value="">All Departments</option>
+      <% departments.forEach(function([code, label]) { %><option value="<%= code %>" <%= dept === code ? 'selected' : '' %>><%= label %></option><% }); %>
+    </select>
+    <select name="type" class="rounded-xl border border-zinc-200 px-3 py-2 text-sm">
+      <option value="">All Roles</option>
+      <option value="teachers" <%= role_type === 'teachers' ? 'selected' : '' %>>Teachers Only</option>
+      <option value="non_teaching" <%= role_type === 'non_teaching' ? 'selected' : '' %>>Non-Teaching Staff</option>
+    </select>
+    <button type="submit" class="rounded-xl bg-[#19191F] px-4 py-2 text-sm font-semibold text-white">Filter</button>
+  </form>
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead><tr class="border-b border-zinc-200 text-xs font-semibold text-zinc-500"><th class="py-3 pr-4">Employee ID</th><th class="py-3 pr-4">Name</th><th class="py-3 pr-4">Department</th><th class="py-3 pr-4">Designation</th><th class="py-3 pr-4">Contact</th><th class="py-3 pr-4">Status</th><th class="py-3 text-right">Actions</th></tr></thead>
+      <tbody class="divide-y divide-zinc-100">
+        <% if (page_obj.items.length > 0) { %>
+          <% page_obj.items.forEach(function(m) { %>
+          <tr class="hover:bg-zinc-50/70">
+            <td class="py-3 pr-4 font-mono text-xs font-semibold"><%= m.employee_id %></td>
+            <td class="py-3 pr-4 font-semibold text-zinc-900"><a href="/staff/<%= m.id %>/" class="hover:text-[#F07820]"><%= m.full_name %></a></td>
+            <td class="py-3 pr-4 text-zinc-700"><%= m.department_label %></td>
+            <td class="py-3 pr-4 text-zinc-600"><%= m.designation %></td>
+            <td class="py-3 pr-4 text-xs text-zinc-600 tabular-nums"><%= m.phone %> · <%= m.email %></td>
+            <td class="py-3 pr-4 text-xs font-semibold <%= m.employment_status === 'ACTIVE' ? 'text-emerald-700' : 'text-amber-700' %>"><%= m.status_label %></td>
+            <td class="py-3 text-right whitespace-nowrap space-x-2">
+              <a href="/staff/<%= m.id %>/" class="text-xs font-semibold text-[#F07820] hover:underline">Profile</a>
+              <% if (perms.can_manage_staff) { %><a href="/staff/<%= m.id %>/edit/" class="text-xs text-zinc-600 hover:underline">Edit</a><% } %>
+            </td>
+          </tr>
+          <% }); %>
+        <% } else { %>
+          <tr><td colspan="7" class="py-8 text-center text-zinc-500">No staff members found.</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+  <%- include('../partials/pagination') %>
+</div>
+<%- include('../partials/bottom') %>

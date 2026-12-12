@@ -1,0 +1,46 @@
+<%- include('../partials/top') %>
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 class="font-display text-2xl font-bold text-zinc-900">Students Directory</h1>
+    <p class="text-sm text-zinc-500">Search, filter, enroll, and view complete student academic &amp; fee profiles.</p>
+  </div>
+  <% if (perms.can_edit_students) { %>
+  <div class="flex items-center gap-2.5">
+    <a href="/admissions/new/" class="rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-800 hover:border-[#F07820]">New Admission</a>
+    <a href="/students/create/" class="inline-flex items-center gap-2 rounded-xl bg-[#F07820] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#d96715]">
+      <i data-lucide="user-plus" class="h-4 w-4"></i>
+      <span>Add Student</span>
+    </a>
+  </div>
+  <% } %>
+</div>
+
+<div class="card-surface p-5">
+  <form method="get" action="/students/" hx-get="/students/" hx-target="#student-table-container" hx-trigger="submit, change from:select" class="mb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+    <input type="search" name="q" value="<%= q %>" placeholder="Name, admission #, roll..." class="lg:col-span-2 rounded-xl border border-zinc-200 px-3.5 py-2 text-sm" />
+    <select name="classroom" class="rounded-xl border border-zinc-200 px-3 py-2 text-sm">
+      <option value="">All Classes</option>
+      <% classrooms.forEach(function(c) { %>
+        <option value="<%= c.id %>" <%= classroom_id === String(c.id) ? 'selected' : '' %>><%= c.name %></option>
+      <% }); %>
+    </select>
+    <select name="section" class="rounded-xl border border-zinc-200 px-3 py-2 text-sm">
+      <option value="">All Sections</option>
+      <% sections.forEach(function(s) { %>
+        <option value="<%= s.id %>" <%= section_id === String(s.id) ? 'selected' : '' %>><%= s.classroom ? s.classroom.name : '' %> - <%= s.name %></option>
+      <% }); %>
+    </select>
+    <select name="status" class="rounded-xl border border-zinc-200 px-3 py-2 text-sm">
+      <option value="ALL" <%= status_filter === 'ALL' ? 'selected' : '' %>>All Statuses</option>
+      <% statuses.forEach(function([code, label]) { %>
+        <option value="<%= code %>" <%= status_filter === code ? 'selected' : '' %>><%= label %></option>
+      <% }); %>
+    </select>
+    <button type="submit" class="rounded-xl bg-[#19191F] px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-800">Apply</button>
+  </form>
+
+  <div id="student-table-container">
+    <%- include('student_table_partial') %>
+  </div>
+</div>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,112 @@
+<%- include('../partials/top') %>
+<section class="welcome-banner rounded-2xl p-6 sm:p-8 text-white mb-6">
+  <p class="text-xs font-semibold text-white/85">Family Portal · Academic Year <%= current_academic_year.name %></p>
+  <h1 class="mt-1 font-display text-2xl sm:text-3xl font-bold">Welcome, <%= userDisplayName(user) %></h1>
+  <p class="mt-1 text-sm text-white/90">View your children's live attendance, fee statements, academic report cards, and school notices.</p>
+</section>
+
+<% if (children_data && children_data.length > 0) { %>
+  <% children_data.forEach(function(item) { %>
+  <div class="card-surface p-6 mb-6">
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-100 pb-4 mb-5">
+      <div>
+        <h2 class="font-display text-xl font-bold text-zinc-900"><%= item.student.full_name %></h2>
+        <p class="text-xs text-zinc-500 font-mono"><%= item.student.admission_number %> · <%= item.student.classroom ? item.student.classroom.name : '' %> Section <%= item.student.section ? item.student.section.name : '' %></p>
+      </div>
+      <div class="flex gap-2">
+        <a href="/students/<%= item.student.id %>/" class="rounded-xl border border-zinc-200 px-3.5 py-2 text-xs font-semibold text-zinc-800 hover:border-[#F07820]">Full Profile</a>
+        <a href="/academics/report-card/<%= item.student.id %>/" class="rounded-xl bg-[#19191F] px-3.5 py-2 text-xs font-semibold text-white">Report Card</a>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+      <div class="rounded-xl p-4 pastel-green">
+        <p class="text-xs font-semibold">Attendance</p>
+        <p class="mt-1 font-display text-2xl font-bold tabular-nums"><%= item.att_rate %>%</p>
+        <p class="text-xs text-zinc-700 tabular-nums"><%= item.att_present %> / <%= item.att_total %> days present</p>
+      </div>
+      <div class="rounded-xl p-4 pastel-pink">
+        <p class="text-xs font-semibold">Pending Fees</p>
+        <p class="mt-1 font-display text-2xl font-bold tabular-nums"><%= currency(item.pending_fee) %></p>
+        <p class="text-xs text-zinc-700">Current outstanding balance</p>
+      </div>
+      <div class="rounded-xl p-4 pastel-blue">
+        <p class="text-xs font-semibold">Recent Exam Scores</p>
+        <p class="mt-1 font-display text-2xl font-bold tabular-nums"><%= item.recent_marks.length %></p>
+        <p class="text-xs text-zinc-700">Published subject grades</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">Fee Statements</h3>
+        <ul class="divide-y divide-zinc-100 text-sm">
+          <% if (item.invoices.length > 0) { %>
+            <% item.invoices.forEach(function(inv) { %>
+            <li class="py-2 flex items-center justify-between">
+              <a href="/fees/invoices/<%= inv.id %>/" class="font-medium text-zinc-800 hover:text-[#F07820]"><%= inv.title %></a>
+              <span class="font-mono text-xs tabular-nums"><%= currency(inv.balance_due) %> due · <%= inv.status %></span>
+            </li>
+            <% }); %>
+          <% } else { %>
+            <li class="py-3 text-xs text-zinc-500">No invoices billed.</li>
+          <% } %>
+        </ul>
+      </div>
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">Academic Results</h3>
+        <ul class="divide-y divide-zinc-100 text-sm">
+          <% if (item.recent_marks.length > 0) { %>
+            <% item.recent_marks.forEach(function(m) { %>
+            <li class="py-2 flex items-center justify-between">
+              <span><%= m.subject ? m.subject.name : '' %> <span class="text-xs text-zinc-500">(<%= m.examination ? m.examination.name : '' %>)</span></span>
+              <span class="font-mono font-bold text-[#F07820] tabular-nums"><%= m.marks_obtained %>/<%= m.max_marks %> (<%= m.grade %>)</span>
+            </li>
+            <% }); %>
+          <% } else { %>
+            <li class="py-3 text-xs text-zinc-500">No marks published yet.</li>
+          <% } %>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <% }); %>
+<% } else { %>
+  <div class="card-surface p-8 text-center text-sm text-zinc-500 mb-6">No students are currently linked to your parent account. Please contact school reception.</div>
+<% } %>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="card-surface p-6">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-display text-base font-bold text-zinc-900">School Announcements</h2>
+      <a href="/communication/announcements/" class="text-xs font-semibold text-[#F07820]">View all</a>
+    </div>
+    <div class="space-y-3">
+      <% announcements.forEach(function(ann) { %>
+      <div class="rounded-xl bg-[#F5F5F2] p-3.5">
+        <p class="text-sm font-semibold text-zinc-900"><%= ann.title %></p>
+        <p class="mt-1 text-xs text-zinc-600"><%= ann.content %></p>
+      </div>
+      <% }); %>
+    </div>
+  </div>
+  <div class="card-surface p-6">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-display text-base font-bold text-zinc-900">Contact School Administration</h2>
+      <a href="/communication/complaints/" class="text-xs font-semibold text-[#F07820]">Submit Inquiry / Complaint</a>
+    </div>
+    <ul class="divide-y divide-zinc-100 text-sm">
+      <% if (complaints.length > 0) { %>
+        <% complaints.forEach(function(cmp) { %>
+        <li class="py-2.5 flex justify-between">
+          <span><%= cmp.subject %></span>
+          <span class="text-xs font-semibold text-zinc-600"><%= cmp.status %></span>
+        </li>
+        <% }); %>
+      <% } else { %>
+        <li class="py-4 text-xs text-zinc-500">No open tickets.</li>
+      <% } %>
+    </ul>
+  </div>
+</div>
+<%- include('../partials/bottom') %>

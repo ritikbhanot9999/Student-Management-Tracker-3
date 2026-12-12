@@ -1,0 +1,44 @@
+<%- include('../partials/top') %>
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 class="font-display text-2xl font-bold text-zinc-900">Parents &amp; Guardians</h1>
+    <p class="text-sm text-zinc-500">Manage guardian records and link parent portal accounts to students.</p>
+  </div>
+  <% if (perms.can_edit_students) { %>
+  <a href="/parents/create/" class="rounded-xl bg-[#F07820] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#d96715]">Add Parent Profile</a>
+  <% } %>
+</div>
+
+<div class="card-surface p-5">
+  <form method="get" action="/parents/" class="mb-5 flex gap-3 max-w-xl">
+    <input type="search" name="q" value="<%= q %>" placeholder="Search parent name, phone, email, or child..." class="flex-1 rounded-xl border border-zinc-200 px-3.5 py-2 text-sm" />
+    <button type="submit" class="rounded-xl bg-[#19191F] px-4 py-2 text-sm font-semibold text-white">Search</button>
+  </form>
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead><tr class="border-b border-zinc-200 text-xs font-semibold text-zinc-500"><th class="py-3 pr-4">Name</th><th class="py-3 pr-4">Relation</th><th class="py-3 pr-4">Phone / Email</th><th class="py-3 pr-4">Linked Children</th><th class="py-3 text-right">Actions</th></tr></thead>
+      <tbody class="divide-y divide-zinc-100">
+        <% if (page_obj.items.length > 0) { %>
+          <% page_obj.items.forEach(function(p) { %>
+          <tr class="hover:bg-zinc-50/70">
+            <td class="py-3 pr-4 font-semibold text-zinc-900"><a href="/parents/<%= p.id %>/" class="hover:text-[#F07820]"><%= p.full_name %></a></td>
+            <td class="py-3 pr-4 text-zinc-600"><%= p.relationship_label %></td>
+            <td class="py-3 pr-4 text-xs text-zinc-600 tabular-nums"><%= p.phone %> · <%= p.email || '—' %></td>
+            <td class="py-3 pr-4 text-xs">
+              <% if (p.children && p.children.length > 0) { %>
+                <% p.children.forEach(function(c, idx) { %><a href="/students/<%= c.id %>/" class="text-[#F07820] font-medium hover:underline"><%= c.full_name %></a><%= idx < p.children.length - 1 ? ', ' : '' %><% }); %>
+              <% } else { %>—<% } %>
+            </td>
+            <td class="py-3 text-right"><a href="/parents/<%= p.id %>/" class="text-xs font-semibold text-[#F07820] hover:underline">Manage</a></td>
+          </tr>
+          <% }); %>
+        <% } else { %>
+          <tr><td colspan="5" class="py-8 text-center text-zinc-500">No parent profiles found.</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+  <%- include('../partials/pagination') %>
+</div>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,30 @@
+<%- include('../partials/top') %>
+<div class="no-print mb-6 flex items-center justify-between">
+  <a href="/students/<%= student.id %>/" class="text-sm font-medium text-zinc-600 hover:text-zinc-900">Back to Student Profile</a>
+  <button type="button" onclick="window.print()" class="rounded-xl bg-[#F07820] px-5 py-2.5 text-sm font-semibold text-white">Print ID Card</button>
+</div>
+
+<div class="mx-auto max-w-sm rounded-3xl bg-white border border-zinc-300 shadow-lg overflow-hidden">
+  <div class="bg-[#19191F] px-6 py-5 text-white flex items-center justify-between">
+    <div>
+      <p class="font-display text-sm font-bold"><%= current_school.name %></p>
+      <p class="text-[11px] text-zinc-400">Student Identity Card · <%= student.academic_year ? student.academic_year.name : '' %></p>
+    </div>
+    <div class="h-8 w-8 rounded-lg bg-[#F07820] flex items-center justify-center font-display font-bold text-xs text-white">ID</div>
+  </div>
+  <div class="p-6 text-center">
+    <div class="mx-auto flex h-28 w-28 items-center justify-center rounded-2xl bg-[#BBD1EA] text-2xl font-bold text-[#19191F] border-2 border-[#F07820]"><%= initials(student.full_name) %></div>
+    <h2 class="mt-4 font-display text-xl font-bold text-zinc-900"><%= student.full_name %></h2>
+    <p class="text-sm font-semibold text-[#F07820]"><%= student.classroom ? student.classroom.name : '' %> · Section <%= student.section ? student.section.name : '' %></p>
+    <div class="mt-5 rounded-xl bg-[#F5F5F2] p-4 text-left text-xs space-y-2">
+      <div class="flex justify-between"><span class="text-zinc-500">Admission #</span><span class="font-mono font-bold text-zinc-900"><%= student.admission_number %></span></div>
+      <div class="flex justify-between"><span class="text-zinc-500">Roll Number</span><span class="font-mono font-semibold"><%= student.roll_number || '—' %></span></div>
+      <div class="flex justify-between"><span class="text-zinc-500">Date of Birth</span><span class="tabular-nums"><%= formatDate(student.date_of_birth) %></span></div>
+      <div class="flex justify-between"><span class="text-zinc-500">Emergency</span><span class="tabular-nums font-semibold"><%= student.emergency_contact %></span></div>
+    </div>
+  </div>
+  <div class="bg-[#F07820] py-2 text-center text-[11px] font-semibold text-white">
+    <%= current_school.phone %> · <%= current_school.email %>
+  </div>
+</div>
+<%- include('../partials/bottom') %>

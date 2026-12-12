@@ -1,0 +1,51 @@
+<%- include('../partials/top') %>
+<div class="mb-6 flex items-center justify-between">
+  <div>
+    <h1 class="font-display text-2xl font-bold text-zinc-900"><%= member.full_name %></h1>
+    <p class="text-sm text-zinc-500 font-mono"><%= member.employee_id %> · <%= member.designation %> · <%= member.department_label %></p>
+  </div>
+  <% if (perms.can_manage_staff) { %>
+  <a href="/staff/<%= member.id %>/edit/" class="rounded-xl bg-[#19191F] px-4 py-2 text-xs font-semibold text-white">Edit Staff</a>
+  <% } %>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="lg:col-span-5 card-surface p-6">
+    <h2 class="font-display text-base font-bold text-zinc-900 mb-4">Profile Details</h2>
+    <dl class="space-y-3 text-sm">
+      <div class="flex justify-between border-b border-zinc-100 pb-2"><dt class="text-zinc-500">Email</dt><dd><%= member.email %></dd></div>
+      <div class="flex justify-between border-b border-zinc-100 pb-2"><dt class="text-zinc-500">Phone</dt><dd class="tabular-nums"><%= member.phone %></dd></div>
+      <div class="flex justify-between border-b border-zinc-100 pb-2"><dt class="text-zinc-500">Joining Date</dt><dd class="tabular-nums"><%= formatDate(member.joining_date) %></dd></div>
+      <div class="flex justify-between border-b border-zinc-100 pb-2"><dt class="text-zinc-500">Qualifications</dt><dd><%= member.qualifications || '—' %></dd></div>
+      <div class="flex justify-between"><dt class="text-zinc-500">Employment Status</dt><dd class="font-semibold"><%= member.status_label %></dd></div>
+    </dl>
+  </div>
+
+  <div class="lg:col-span-7 space-y-6">
+    <div class="card-surface p-6">
+      <h2 class="font-display text-base font-bold text-zinc-900 mb-3">Subject Assignments</h2>
+      <ul class="divide-y divide-zinc-100 text-sm">
+        <% if (assignments.length > 0) { %>
+          <% assignments.forEach(function(a) { %>
+          <li class="py-2.5 flex justify-between"><span class="font-medium"><%= a.subject ? a.subject.name : '' %></span><span class="text-zinc-500"><%= a.classroom ? a.classroom.name : '' %><% if (a.section) { %> · Sec <%= a.section.name %><% } %></span></li>
+          <% }); %>
+        <% } else { %>
+          <li class="py-4 text-zinc-500">No subject assignments.</li>
+        <% } %>
+      </ul>
+    </div>
+    <div class="card-surface p-6">
+      <h2 class="font-display text-base font-bold text-zinc-900 mb-3">Recent Attendance</h2>
+      <ul class="divide-y divide-zinc-100 text-sm">
+        <% if (attendance.length > 0) { %>
+          <% attendance.forEach(function(rec) { %>
+          <li class="py-2 flex justify-between"><span class="tabular-nums"><%= formatDate(rec.date) %></span><span class="font-semibold"><%= rec.status %></span></li>
+          <% }); %>
+        <% } else { %>
+          <li class="py-4 text-zinc-500">No attendance logged.</li>
+        <% } %>
+      </ul>
+    </div>
+  </div>
+</div>
+<%- include('../partials/bottom') %>

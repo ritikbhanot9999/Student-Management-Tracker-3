@@ -1,0 +1,245 @@
+<%- include('../partials/top') %>
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <div class="flex items-center gap-4">
+    <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F07820] text-lg font-bold text-white"><%= initials(student.full_name) %></div>
+    <div>
+      <h1 class="font-display text-2xl font-bold text-zinc-900"><%= student.full_name %></h1>
+      <p class="text-sm text-zinc-600 tabular-nums">
+        <%= student.admission_number %> · <%= student.classroom ? student.classroom.name : '' %> Section <%= student.section ? student.section.name : '' %> · Roll #<%= student.roll_number || '—' %> · <%= student.status %>
+      </p>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-2.5">
+    <a href="/students/<%= student.id %>/id-card/" class="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-semibold text-zinc-800 hover:border-[#F07820]">ID Card</a>
+    <a href="/academics/report-card/<%= student.id %>/" class="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-semibold text-zinc-800 hover:border-[#F07820]">Report Card</a>
+    <% if (perms.can_edit_students) { %>
+      <a href="/students/<%= student.id %>/edit/" class="rounded-xl bg-[#19191F] px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800">Edit Profile</a>
+    <% } %>
+    <% if (perms.is_school_leadership) { %>
+      <form action="/students/<%= student.id %>/archive/" method="post" data-confirm-title="Archive Student" data-confirm="Archive <%= student.full_name %>? Their historical attendance and fee records will be preserved.">
+        <button type="submit" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100">Archive</button>
+      </form>
+    <% } %>
+  </div>
+</div>
+
+<!-- Profile Summary Strip -->
+<div class="mb-6 grid grid-cols-2 sm:grid-cols-4 gap-4">
+  <div class="rounded-2xl p-4 pastel-green">
+    <p class="text-xs font-semibold">Attendance Rate</p>
+    <p class="mt-1 font-display text-2xl font-bold tabular-nums"><%= attendance_rate %>%</p>
+    <p class="text-xs text-zinc-700 tabular-nums"><%= att_present %> of <%= att_total %> days</p>
+  </div>
+  <div class="rounded-2xl p-4 pastel-blue">
+    <p class="text-xs font-semibold">Total Fees Paid</p>
+    <p class="mt-1 font-display text-2xl font-bold tabular-nums"><%= currency(total_paid) %></p>
+    <p class="text-xs text-zinc-700">Verified receipts</p>
+  </div>
+  <div class="rounded-2xl p-4 pastel-pink">
+    <p class="text-xs font-semibold">Pending Balance</p>
+    <p class="mt-1 font-display text-2xl font-bold tabular-nums"><%= currency(pending_balance) %></p>
+    <p class="text-xs text-zinc-700">Across open invoices</p>
+  </div>
+  <div class="rounded-2xl p-4 pastel-purple">
+    <p class="text-xs font-semibold">Academic Year</p>
+    <p class="mt-1 font-display text-xl font-bold tabular-nums"><%= student.academic_year ? student.academic_year.name : '' %></p>
+    <p class="text-xs text-zinc-700">Admitted <%= formatDate(student.admission_date) %></p>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="mb-5 flex flex-wrap gap-1.5 rounded-xl bg-white p-1.5 border border-zinc-200 w-fit">
+  <a href="?tab=personal" class="rounded-lg px-3.5 py-2 text-xs font-semibold <%= active_tab === 'personal' ? 'bg-[#19191F] text-white' : 'text-zinc-600 hover:text-zinc-900' %>">Personal &amp; Parent</a>
+  <a href="?tab=attendance" class="rounded-lg px-3.5 py-2 text-xs font-semibold <%= active_tab === 'attendance' ? 'bg-[#19191F] text-white' : 'text-zinc-600 hover:text-zinc-900' %>">Attendance History</a>
+  <a href="?tab=fees" class="rounded-lg px-3.5 py-2 text-xs font-semibold <%= active_tab === 'fees' ? 'bg-[#19191F] text-white' : 'text-zinc-600 hover:text-zinc-900' %>">Fee History</a>
+  <a href="?tab=academics" class="rounded-lg px-3.5 py-2 text-xs font-semibold <%= active_tab === 'academics' ? 'bg-[#19191F] text-white' : 'text-zinc-600 hover:text-zinc-900' %>">Academic Performance</a>
+  <a href="?tab=documents" class="rounded-lg px-3.5 py-2 text-xs font-semibold <%= active_tab === 'documents' ? 'bg-[#19191F] text-white' : 'text-zinc-600 hover:text-zinc-900' %>">Documents</a>
+  <% if (can_view_health) { %>
+    <a href="?tab=health" class="rounded-lg px-3.5 py-2 text-xs font-semibold <%= active_tab === 'health' ? 'bg-[#F07820] text-white' : 'text-zinc-600 hover:text-zinc-900' %>">Health (Restricted)</a>
+  <% } %>
+</div>
+
+<% if (active_tab === 'personal') { %>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="card-surface p-6">
+    <h2 class="font-display text-base font-bold text-zinc-900 mb-4">Personal Information</h2>
+    <dl class="space-y-3 text-sm">
+      <div class="flex justify-between border-b border-zinc-100 pb-2"><dt class="text-zinc-500">Full Name</dt><dd class="font-medium"><%= student.full_name %></dd></div>
+      <div class="flex justify-between border-b border-zinc-100 pb-2"><dt class="text-zinc-500">Date of Birth</dt><dd class="tabular-nums"><%= formatDate(student.date_of_birth) %></dd></div>
+      <div class="flex justify-between border-b border-zinc-100 pb-2"><dt class="text-zinc-500">Gender</dt><dd><%= student.gender === 'M' ? 'Male' : student.gender === 'F' ? 'Female' : 'Other' %></dd></div>
+      <div class="flex justify-between border-b border-zinc-100 pb-2"><dt class="text-zinc-500">Email</dt><dd><%= student.email || '—' %></dd></div>
+      <div class="flex justify-between border-b border-zinc-100 pb-2"><dt class="text-zinc-500">Contact</dt><dd class="tabular-nums"><%= student.contact_number %></dd></div>
+      <div class="flex justify-between"><dt class="text-zinc-500">Address</dt><dd class="text-right max-w-xs"><%= student.address %></dd></div>
+    </dl>
+  </div>
+  <div class="card-surface p-6">
+    <h2 class="font-display text-base font-bold text-zinc-900 mb-4">Parent / Guardian Information</h2>
+    <dl class="space-y-3 text-sm">
+      <div class="flex justify-between border-b border-zinc-100 pb-2"><dt class="text-zinc-500">Guardian</dt><dd class="font-medium"><%= student.guardian_name || '—' %></dd></div>
+      <div class="flex justify-between border-b border-zinc-100 pb-2"><dt class="text-zinc-500">Relationship</dt><dd><%= student.guardian_relation %></dd></div>
+      <div class="flex justify-between border-b border-zinc-100 pb-2"><dt class="text-zinc-500">Emergency Contact</dt><dd class="tabular-nums font-semibold text-rose-700"><%= student.emergency_contact %></dd></div>
+      <% if (student.parent) { %>
+      <div class="flex justify-between border-b border-zinc-100 pb-2"><dt class="text-zinc-500">Parent Account</dt><dd><a href="/parents/<%= student.parent.id %>/" class="text-[#F07820] font-semibold hover:underline"><%= student.parent.full_name %></a></dd></div>
+      <div class="flex justify-between"><dt class="text-zinc-500">Occupation</dt><dd><%= student.parent.occupation || '—' %></dd></div>
+      <% } %>
+    </dl>
+  </div>
+</div>
+
+<% } else if (active_tab === 'attendance') { %>
+<div class="card-surface p-6">
+  <h2 class="font-display text-base font-bold text-zinc-900 mb-4">Recent Attendance Records</h2>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead><tr class="border-b border-zinc-200 text-xs text-zinc-500"><th class="py-2">Date</th><th class="py-2">Status</th><th class="py-2">Remarks</th></tr></thead>
+      <tbody class="divide-y divide-zinc-100">
+        <% if (attendance_records.length > 0) { %>
+          <% attendance_records.forEach(function(rec) { %>
+          <tr>
+            <td class="py-2.5 tabular-nums"><%= formatDate(rec.date) %></td>
+            <td class="py-2.5 font-semibold <%= rec.status === 'PRESENT' ? 'text-emerald-700' : rec.status === 'ABSENT' ? 'text-rose-600' : 'text-amber-700' %>"><%= rec.status %></td>
+            <td class="py-2.5 text-zinc-600"><%= rec.remarks || '—' %></td>
+          </tr>
+          <% }); %>
+        <% } else { %>
+          <tr><td colspan="3" class="py-6 text-center text-zinc-500">No attendance logged yet.</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<% } else if (active_tab === 'fees') { %>
+<div class="card-surface p-6">
+  <h2 class="font-display text-base font-bold text-zinc-900 mb-4">Fee Invoices &amp; Payment History</h2>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead><tr class="border-b border-zinc-200 text-xs text-zinc-500"><th class="py-2">Invoice #</th><th class="py-2">Title</th><th class="py-2">Due Date</th><th class="py-2 text-right">Net</th><th class="py-2 text-right">Paid</th><th class="py-2 text-right">Balance</th><th class="py-2 text-right">Status</th></tr></thead>
+      <tbody class="divide-y divide-zinc-100">
+        <% if (invoices.length > 0) { %>
+          <% invoices.forEach(function(inv) { %>
+          <tr>
+            <td class="py-2.5 font-mono text-xs"><a href="/fees/invoices/<%= inv.id %>/" class="text-[#F07820] font-semibold hover:underline"><%= inv.invoice_number %></a></td>
+            <td class="py-2.5"><%= inv.title %></td>
+            <td class="py-2.5 tabular-nums"><%= formatDate(inv.due_date) %></td>
+            <td class="py-2.5 text-right font-mono tabular-nums"><%= currency(inv.net_payable) %></td>
+            <td class="py-2.5 text-right font-mono tabular-nums"><%= currency(inv.paid_amount) %></td>
+            <td class="py-2.5 text-right font-mono font-semibold tabular-nums"><%= currency(inv.balance_due) %></td>
+            <td class="py-2.5 text-right text-xs font-semibold"><%= inv.status %></td>
+          </tr>
+          <% }); %>
+        <% } else { %>
+          <tr><td colspan="7" class="py-6 text-center text-zinc-500">No fee invoices recorded.</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<% } else if (active_tab === 'academics') { %>
+<div class="card-surface p-6">
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="font-display text-base font-bold text-zinc-900">Academic Examination Marks</h2>
+    <a href="/academics/report-card/<%= student.id %>/" class="text-xs font-semibold text-[#F07820] hover:underline">View Printable Report Card</a>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead><tr class="border-b border-zinc-200 text-xs text-zinc-500"><th class="py-2">Exam</th><th class="py-2">Subject</th><th class="py-2 text-right">Marks</th><th class="py-2 text-right">%</th><th class="py-2 text-right">Grade</th></tr></thead>
+      <tbody class="divide-y divide-zinc-100">
+        <% if (marks.length > 0) { %>
+          <% marks.forEach(function(m) { %>
+          <tr>
+            <td class="py-2.5 font-medium"><%= m.examination ? m.examination.name : '' %></td>
+            <td class="py-2.5"><%= m.subject ? m.subject.name : '' %></td>
+            <td class="py-2.5 text-right font-mono tabular-nums"><%= m.marks_obtained %> / <%= m.max_marks %></td>
+            <td class="py-2.5 text-right font-mono tabular-nums"><%= m.percentage %>%</td>
+            <td class="py-2.5 text-right font-bold text-[#F07820]"><%= m.grade %></td>
+          </tr>
+          <% }); %>
+        <% } else { %>
+          <tr><td colspan="5" class="py-6 text-center text-zinc-500">No examination marks entered yet.</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<% } else if (active_tab === 'documents') { %>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="lg:col-span-7 card-surface p-6">
+    <h2 class="font-display text-base font-bold text-zinc-900 mb-4">Student Documents</h2>
+    <ul class="divide-y divide-zinc-100 text-sm">
+      <% if (documents.length > 0) { %>
+        <% documents.forEach(function(doc) { %>
+        <li class="py-3 flex items-center justify-between gap-3">
+          <div>
+            <p class="font-semibold text-zinc-900"><%= doc.title %></p>
+            <p class="text-xs text-zinc-500"><%= doc.category %> · <%= formatDate(doc.created_at) %></p>
+          </div>
+          <div class="flex items-center gap-3">
+            <% if (perms.is_school_leadership) { %>
+            <form action="/students/<%= student.id %>/documents/<%= doc.id %>/delete/" method="post">
+              <button type="submit" class="text-xs text-rose-600 hover:underline">Remove</button>
+            </form>
+            <% } %>
+          </div>
+        </li>
+        <% }); %>
+      <% } else { %>
+        <li class="py-6 text-center text-zinc-500">No documents uploaded yet.</li>
+      <% } %>
+    </ul>
+  </div>
+  <% if (perms.can_edit_students) { %>
+  <div class="lg:col-span-5 card-surface p-6">
+    <h2 class="font-display text-base font-bold text-zinc-900 mb-4">Upload Document</h2>
+    <form action="/students/<%= student.id %>/documents/upload/" method="post" class="space-y-4">
+      <div>
+        <label class="block text-xs font-semibold text-zinc-700 mb-1">Title</label>
+        <input type="text" name="title" required placeholder="e.g. Birth Certificate" class="w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-zinc-700 mb-1">Category</label>
+        <select name="category" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm">
+          <option value="BIRTH_CERT">Birth Certificate</option>
+          <option value="TRANSCRIPT">Academic Transcript</option>
+          <option value="ID_PROOF">ID Proof</option>
+          <option value="MEDICAL">Medical Clearance</option>
+          <option value="OTHER">Other</option>
+        </select>
+      </div>
+      <button type="submit" class="rounded-xl bg-[#F07820] px-5 py-2.5 text-sm font-semibold text-white">Save Document</button>
+    </form>
+  </div>
+  <% } %>
+</div>
+
+<% } else if (active_tab === 'health' && can_view_health) { %>
+<div class="card-surface p-6 max-w-3xl">
+  <div class="mb-4 flex items-center justify-between">
+    <div>
+      <h2 class="font-display text-base font-bold text-zinc-900">Restricted Student Health Record</h2>
+      <p class="text-xs text-zinc-500">Accessible only to Super Admin, Principal, and Teachers.</p>
+    </div>
+  </div>
+  <form action="/students/<%= student.id %>/health/" method="post" class="space-y-4">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div><label class="block text-xs font-semibold text-zinc-700 mb-1">Blood Group</label><input type="text" name="blood_group" value="<%= health_record ? health_record.blood_group : '' %>" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm" /></div>
+      <div><label class="block text-xs font-semibold text-zinc-700 mb-1">Physician Name</label><input type="text" name="doctor_name" value="<%= health_record ? health_record.doctor_name : '' %>" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm" /></div>
+      <div><label class="block text-xs font-semibold text-zinc-700 mb-1">Physician Phone</label><input type="text" name="doctor_phone" value="<%= health_record ? health_record.doctor_phone : '' %>" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm" /></div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div><label class="block text-xs font-semibold text-zinc-700 mb-1">Allergies</label><input type="text" name="allergies" value="<%= health_record ? health_record.allergies : '' %>" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm" /></div>
+      <div><label class="block text-xs font-semibold text-zinc-700 mb-1">Chronic Conditions</label><input type="text" name="chronic_conditions" value="<%= health_record ? health_record.chronic_conditions : '' %>" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm" /></div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div><label class="block text-xs font-semibold text-zinc-700 mb-1">Medications</label><input type="text" name="medications" value="<%= health_record ? health_record.medications : '' %>" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm" /></div>
+      <div><label class="block text-xs font-semibold text-zinc-700 mb-1">Notes</label><input type="text" name="notes" value="<%= health_record ? health_record.notes : '' %>" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm" /></div>
+    </div>
+    <div><label class="block text-xs font-semibold text-zinc-700 mb-1">Insurance Policy</label><input type="text" name="insurance_info" value="<%= health_record ? health_record.insurance_info : '' %>" class="w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm" /></div>
+    <button type="submit" class="rounded-xl bg-[#19191F] px-5 py-2.5 text-sm font-semibold text-white">Save Health Record</button>
+  </form>
+</div>
+<% } %>
+<%- include('../partials/bottom') %>

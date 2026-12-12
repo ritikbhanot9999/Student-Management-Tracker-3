@@ -1,0 +1,53 @@
+<div class="overflow-x-auto">
+  <table class="w-full text-left text-sm">
+    <thead>
+      <tr class="border-b border-zinc-200 text-xs font-semibold text-zinc-500">
+        <th class="py-3 pr-4">Admission #</th>
+        <th class="py-3 pr-4">Student</th>
+        <th class="py-3 pr-4">Class &amp; Section</th>
+        <th class="py-3 pr-4">Parent / Guardian</th>
+        <th class="py-3 pr-4">Contact</th>
+        <th class="py-3 pr-4">Status</th>
+        <th class="py-3 text-right">Actions</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-zinc-100">
+      <% if (page_obj.items.length > 0) { %>
+        <% page_obj.items.forEach(function(s) { %>
+        <tr class="hover:bg-zinc-50/80">
+          <td class="py-3 pr-4 font-mono text-xs font-semibold text-zinc-700"><%= s.admission_number %></td>
+          <td class="py-3 pr-4">
+            <div class="flex items-center gap-3">
+              <div class="flex h-9 w-9 items-center justify-center rounded-full bg-[#BBD1EA] text-xs font-bold text-[#19191F]"><%= initials(s.full_name) %></div>
+              <div>
+                <a href="/students/<%= s.id %>/" class="font-semibold text-zinc-900 hover:text-[#F07820]"><%= s.full_name %></a>
+                <p class="text-xs text-zinc-500 tabular-nums">Roll #<%= s.roll_number || '—' %></p>
+              </div>
+            </div>
+          </td>
+          <td class="py-3 pr-4 text-zinc-700"><%= s.classroom ? s.classroom.name : '' %> · Sec <%= s.section ? s.section.name : '' %></td>
+          <td class="py-3 pr-4 text-zinc-700"><%= s.guardian_name || '—' %></td>
+          <td class="py-3 pr-4 text-zinc-600 tabular-nums"><%= s.contact_number %></td>
+          <td class="py-3 pr-4 text-xs font-semibold <%= s.status === 'ACTIVE' ? 'text-emerald-700' : 'text-zinc-500' %>"><%= s.status %></td>
+          <td class="py-3 text-right whitespace-nowrap space-x-2">
+            <a href="/students/<%= s.id %>/" class="text-xs font-semibold text-[#F07820] hover:underline">Profile</a>
+            <% if (perms.can_edit_students) { %>
+            <a href="/students/<%= s.id %>/edit/" class="text-xs font-medium text-zinc-600 hover:underline">Edit</a>
+            <% } %>
+          </td>
+        </tr>
+        <% }); %>
+      <% } else { %>
+      <tr>
+        <td colspan="7" class="py-12 text-center text-sm text-zinc-500">
+          No students found matching your filters.
+          <% if (perms.can_edit_students) { %>
+            <a href="/students/create/" class="ml-1 font-semibold text-[#F07820] hover:underline">Add a student</a>
+          <% } %>
+        </td>
+      </tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+<%- include('../partials/pagination') %>
